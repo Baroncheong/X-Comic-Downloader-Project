@@ -82,31 +82,82 @@ function ShelfRoot() { return setting.file_location+'\\Comics' }
 
 function ShelfNames(list, key) { return [...new Set(list.filter(name => typeof name == 'string').concat(shelfBooks.flatMap(book => book[key])))] }
 
-function ShelfChooseZips() {
-	const files = remote.dialog.showOpenDialogSync({ title:'Choose Comic Zips', properties:['openFile', 'multiSelections'], filters:[{ name:'Comic Zip', extensions:['zip', 'cbz'] }] })
+function ShelfChooseFiles() {
+	const files = remote.dialog.showOpenDialogSync({ title:'Choose Zips or Pictures', properties:['openFile', 'multiSelections'], filters:[{ name:'Zips and Pictures', extensions:['zip', 'cbz', ...shelfImageExts] }] })
 	if (files != undefined) ShelfImport(files)
+}
+
+function ShelfChooseFolders() {
+	const folders = remote.dialog.showOpenDialogSync({ title:'Choose Comic Folders', properties:['openDirectory', 'multiSelections'] })
+	if (folders != undefined) ShelfImport(folders)
 }
 
 function ShelfDrop(e) {
 	e.preventDefault()
-	const files = [...e.dataTransfer.files].map(file => file.path).filter(file => /\.(zip|cbz)$/i.test(file))
-	if (files.length == 0) PopAlert('Please Drop Zip or Cbz Files.', 'danger')
-	else ShelfImport(files)
+	const files = [...e.dataTransfer.files].map(file => file.path)
+	if (files.length > 0) ShelfImport(files)
 }
 
-async function ShelfImport(files) {
+function ShelfIsZip(file) { return /\.(zip|cbz)$/i.test(file) }
+
+function ShelfList(dir) {
+	try {
+		return fs.readdirSync(dir, { withFileTypes:true }).map(entry => ({ name:entry.name, path:dir+'\\'+entry.name, isDirectory:entry.isDirectory() }))
+			.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric:true }))
+	} catch(err) { error('ReadingFolder->'+err); return [] }
+}
+
+function ShelfWalk(dir, base = '') {
+	return ShelfList(dir).flatMap(entry => entry.isDirectory ? ShelfWalk(entry.path, base+entry.name+'/') : [{ ...entry, name:base+entry.name }])
+}
+
+// A folder with pictures in it is one comic, any other folder is searched for comics
+function ShelfFolder(dir) {
+	const list = ShelfList(dir)
+	if (ShelfImages(list).length > 0) return [{ file:dir, files:ShelfWalk(dir) }]
+	return list.flatMap(entry => entry.isDirectory ? ShelfFolder(entry.path) : ShelfIsZip(entry.name) ? [{ file:entry.path }] : [])
+}
+
+// Every comic in the chosen files, pictures chosen by themselves are together one comic
+function ShelfSources(paths) {
+	const sources = [], pictures = []
+	let skipped = 0
+	for (const path of paths) {
+		if (fs.statSync(path).isDirectory()) sources.push(...ShelfFolder(path))
+		else if (ShelfIsZip(path)) sources.push({ file:path })
+		else if (shelfImageExts.includes(fileExt(path).toLowerCase())) pictures.push({ name:lastSlash(path, '\\'), path:path, isDirectory:false })
+		else skipped++
+	}
+	if (pictures.length > 0) sources.push({ file:pictures[0].path.substring(0, pictures[0].path.lastIndexOf('\\')), files:pictures })
+	if (skipped > 0) PopAlert(`${skipped} File Skipped, Only Zip, Cbz, Pictures and Folders can be Added.`, 'danger')
+	else if (sources.length == 0) PopAlert('There is no Comic in This Folder.', 'danger')
+	return sources
+}
+
+// Pictures on the disk with the same functions as a zip
+function ShelfDisk(files) {
+	return {
+		entries:async () => files,
+		entryData:entry => fs.promises.readFile(entry.path),
+		extract:(entry, to) => fs.promises.copyFile(entry.path, to),
+		close:async () => {}
+	}
+}
+
+async function ShelfImport(paths) {
 	if (shelfImporting) { PopAlert('Please Finish the Current Import First.', 'danger'); return }
 	shelfImporting = true
 	let added = 0
 	try {
-		for (let i = 0; i < files.length; i++) {
+		const sources = ShelfSources(paths)
+		for (let i = 0; i < sources.length; i++) {
 			try {
-				const result = await ShelfImportOne(files[i], `${i + 1} / ${files.length}`)
+				const result = await ShelfImportOne(sources[i], `${i + 1} / ${sources.length}`)
 				if (result == 'stop') break
 				if (result == 'saved') added++
 			} catch(err) {
 				console.error(err)
-				error(`Import "${lastSlash(files[i], '\\')}" -> ${err}`)
+				error(`Import "${lastSlash(sources[i].file, '\\')}" -> ${err}`)
 			}
 		}
 	} finally {
@@ -116,15 +167,15 @@ async function ShelfImport(files) {
 	if (added > 0) PopAlert(`${added} Comic Added To Bookshelf.`)
 }
 
-async function ShelfImportOne(file, position) {
-	const zip = new (require('node-stream-zip')).async({ file:file })
+async function ShelfImportOne({ file, files }, position) {
+	const zip = files == undefined ? new (require('node-stream-zip')).async({ file:file }) : ShelfDisk(files)
 	let cover = null
 	try {
 		const entries = await zip.entries(), images = ShelfImages(entries)
 		if (images.length == 0) throw 'There is no Image in This Zip.'
 
 		const authors = ShelfNames(artistsDB, 'author'), characters = ShelfNames(charactersDB, 'characters')
-		const book = ShelfGuess(lastSlash(file, '\\').replace(/\.[^.]+$/, ''), authors, characters)
+		const book = ShelfGuess(lastSlash(file, '\\').replace(/\.(zip|cbz)$/i, ''), authors, characters)
 		// Fill the blanks from the folder inside the zip
 		const folder = images[0].name.split('/')
 		if (folder.length > 1) {
@@ -239,7 +290,7 @@ function ShelfRender() {
 	document.getElementById('shelf-list').replaceChildren(...cards)
 	const empty = document.getElementById('shelf-empty')
 	empty.style.display = books.length == 0 ? 'block' : 'none'
-	empty.textContent = shelfBooks.length == 0 ? 'Drop Your Comic Zips Here, or Click Add Zips.' : 'No Comic has been Found.'
+	empty.textContent = shelfBooks.length == 0 ? 'Drop Your Comic Zips, Pictures or Folders Here, or Use the Add Buttons.' : 'No Comic has been Found.'
 }
 
 function OpenBookshelf() {

@@ -57,7 +57,7 @@
 					<div>
 						<button onclick="PageManager.Home()" title="Back to Home Page | Ctrl+H">Home</button>
 						<button onclick="openBrowser()" title="Open Browser | Ctrl+B">Browser</button>
-						<button onclick="OpenBookshelf()" title="Open Bookshelf, Add Your Own Comic Zips">Bookshelf</button>
+						<button onclick="OpenBookshelf()" title="Open Bookshelf, Add Your Own Comics">Bookshelf</button>
 						<div class="menu-dropdown">
 							<p>Optimzation</p>
 							<div>
@@ -220,7 +220,8 @@
 	<!-- Bookshelf -->
 	<div id="bookshelf-panel" ondragover="event.preventDefault()" ondrop="ShelfDrop(event)">
 		<div id="shelf-menu">
-			<button type="button" class="btn btn-primary" onclick="ShelfChooseZips()">Add Zips</button>
+			<button type="button" class="btn btn-primary" onclick="ShelfChooseFiles()" title="Zip, Cbz or Pictures">Add Files</button>
+			<button type="button" class="btn btn-primary" onclick="ShelfChooseFolders()" title="Folders With Pictures or Zips">Add Folder</button>
 			<input id="shelf-search" type="text" aria-label="Search Bookshelf" placeholder="Search Author 作者, Character 角色, Name 漫畫名, Number 編號..." oninput="ShelfRender()">
 			<button type="button" class="btn btn-danger" onclick="CloseBookshelf()" title="Close | Esc">Close</button>
 		</div>
