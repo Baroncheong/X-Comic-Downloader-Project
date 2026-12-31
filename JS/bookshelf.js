@@ -329,6 +329,8 @@ async function ShelfRead(dir) {
 	const images = ShelfImages(await ShelfList(dir, { count:0, unread:0 }))
 	// Only from the bookshelf itself, a second click must not open the reader twice
 	if (keydownEventIndex != 6) return
+	// The import form would open hidden behind the reader and take its key presses
+	if (shelfImporting) { PopAlert('Please Finish the Current Import First.', 'danger'); return }
 	SliderManager.Set(images.map(image => require('url').pathToFileURL(image.path).href))
 	SliderManager.Open(0)
 }

@@ -1429,6 +1429,8 @@ class Slider {
 		if (this.count == 0) { PopAlert('There is no Image!','warning'); return }
 		this.passKeyEvent = keydownEventIndex
 		keydownEventIndex = 2
+		// Page keys must not also change the focused control behind the reader
+		document.activeElement.blur()
 		if (index != null) this.Change(index)
 		else this.Change(this.activeIndex)
 		this.overview = false
