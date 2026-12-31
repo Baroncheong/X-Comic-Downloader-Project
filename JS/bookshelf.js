@@ -66,7 +66,14 @@ function ShelfFolderName(text) {
 
 function ShelfImages(entries) {
 	return Object.values(entries).filter(entry => !entry.isDirectory && !/(^|\/)(__MACOSX\/|\.)/.test(entry.name) && shelfImageExts.includes(fileExt(entry.name).toLowerCase()))
-		.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric:true }))
+		.sort((a, b) => ShelfOrder(a.name.split('/'), b.name.split('/')))
+}
+
+// Compare folder by folder, as one text "Chapter 1.5/" comes before "Chapter 1/"
+function ShelfOrder(a, b) {
+	const i = a.findIndex((name, i) => name !== b[i])
+	if (i < 0 || b[i] == undefined) return a.length - b.length
+	return a[i].localeCompare(b[i], undefined, { numeric:true })
 }
 
 function ShelfSearch(books, text) {
@@ -100,37 +107,57 @@ function ShelfDrop(e) {
 
 function ShelfIsZip(file) { return /\.(zip|cbz)$/i.test(file) }
 
-function ShelfList(dir) {
-	try {
-		return fs.readdirSync(dir, { withFileTypes:true }).map(entry => ({ name:entry.name, path:dir+'\\'+entry.name, isDirectory:entry.isDirectory() }))
-			.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric:true }))
-	} catch(err) { error('ReadingFolder->'+err); return [] }
+// Links are not followed, they can point back to their own folder
+async function ShelfList(dir, scan) {
+	let list
+	try { list = await fs.promises.readdir(dir, { withFileTypes:true }) } catch(err) { console.error(err); scan.unread++; return [] }
+	scan.count += list.length
+	if (scan.count > 100000) throw 'This Folder is Too Big, Please Choose a Smaller One.'
+	scan.unread += list.filter(entry => entry.isSymbolicLink()).length
+	return list.filter(entry => !entry.isSymbolicLink() && !/^(\..*|__MACOSX|\$RECYCLE\.BIN|System Volume Information)$/i.test(entry.name))
+		.map(entry => ({ name:entry.name, path:dir+'\\'+entry.name, isDirectory:entry.isDirectory() }))
+		.sort((a, b) => ShelfOrder([a.name], [b.name]))
 }
 
-function ShelfWalk(dir, base = '') {
-	return ShelfList(dir).flatMap(entry => entry.isDirectory ? ShelfWalk(entry.path, base+entry.name+'/') : [{ ...entry, name:base+entry.name }])
+async function ShelfWalk(list, scan, base = '') {
+	const files = []
+	for (const entry of list) {
+		if (entry.isDirectory) files.push(...await ShelfWalk(await ShelfList(entry.path, scan), scan, base+entry.name+'/'))
+		else files.push({ ...entry, name:base+entry.name })
+	}
+	return files
 }
 
 // A folder with pictures in it is one comic, any other folder is searched for comics
-function ShelfFolder(dir) {
-	const list = ShelfList(dir)
-	if (ShelfImages(list).length > 0) return [{ file:dir, files:ShelfWalk(dir) }]
-	return list.flatMap(entry => entry.isDirectory ? ShelfFolder(entry.path) : ShelfIsZip(entry.name) ? [{ file:entry.path }] : [])
+async function ShelfFolder(dir, scan) {
+	const list = await ShelfList(dir, scan), sources = []
+	if (ShelfImages(list).length > 0) return [{ file:dir, files:await ShelfWalk(list, scan) }]
+	for (const entry of list) {
+		if (entry.isDirectory) sources.push(...await ShelfFolder(entry.path, scan))
+		else if (ShelfIsZip(entry.name)) sources.push({ file:entry.path })
+	}
+	return sources
 }
 
 // Every comic in the chosen files, pictures chosen by themselves are together one comic
-function ShelfSources(paths) {
-	const sources = [], pictures = []
-	let skipped = 0
+async function ShelfSources(paths) {
+	const sources = [], pictures = [], scan = { count:0, unread:0 }
+	let skipped = 0, failed = 0
 	for (const path of paths) {
-		if (fs.statSync(path).isDirectory()) sources.push(...ShelfFolder(path))
-		else if (ShelfIsZip(path)) sources.push({ file:path })
-		else if (shelfImageExts.includes(fileExt(path).toLowerCase())) pictures.push({ name:lastSlash(path, '\\'), path:path, isDirectory:false })
-		else skipped++
+		try {
+			if (fs.statSync(path).isDirectory()) sources.push(...await ShelfFolder(path, scan))
+			else if (ShelfIsZip(path)) sources.push({ file:path })
+			else if (shelfImageExts.includes(fileExt(path).toLowerCase())) pictures.push({ name:lastSlash(path, '\\'), path:path, isDirectory:false })
+			else skipped++
+		} catch(err) {
+			failed++
+			error(`Import "${lastSlash(path, '\\') || path}" -> ${err}`)
+		}
 	}
 	if (pictures.length > 0) sources.push({ file:pictures[0].path.substring(0, pictures[0].path.lastIndexOf('\\')), files:pictures })
 	if (skipped > 0) PopAlert(`${skipped} File Skipped, Only Zip, Cbz, Pictures and Folders can be Added.`, 'danger')
-	else if (sources.length == 0) PopAlert('There is no Comic in This Folder.', 'danger')
+	if (scan.unread > 0) PopAlert(`${scan.unread} Folders or Links Could not be Read.`, 'danger')
+	if (sources.length == 0 && skipped == 0 && failed == 0) PopAlert('There is no Comic in This Folder.', 'danger')
 	return sources
 }
 
@@ -149,7 +176,7 @@ async function ShelfImport(paths) {
 	shelfImporting = true
 	let added = 0
 	try {
-		const sources = ShelfSources(paths)
+		const sources = await ShelfSources(paths)
 		for (let i = 0; i < sources.length; i++) {
 			try {
 				const result = await ShelfImportOne(sources[i], `${i + 1} / ${sources.length}`)
@@ -168,10 +195,13 @@ async function ShelfImport(paths) {
 }
 
 async function ShelfImportOne({ file, files }, position) {
-	const zip = files == undefined ? new (require('node-stream-zip')).async({ file:file }) : ShelfDisk(files)
+	// Names in the zip are never used as a path, so a strange name like "/" is not a reason to refuse it
+	const zip = files == undefined ? new (require('node-stream-zip')).async({ file:file, skipEntryNameValidation:true }) : ShelfDisk(files)
 	let cover = null
 	try {
-		const entries = await zip.entries(), images = ShelfImages(entries)
+		const entries = await zip.entries()
+		for (const entry of Object.values(entries)) entry.name = entry.name.replace(/\\/g, '/')
+		const images = ShelfImages(entries)
 		if (images.length == 0) throw 'There is no Image in This Zip.'
 
 		const authors = ShelfNames(artistsDB, 'author'), characters = ShelfNames(charactersDB, 'characters')
