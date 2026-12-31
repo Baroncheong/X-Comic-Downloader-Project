@@ -687,7 +687,7 @@ function checkExportComicInfo() {
 				if (i <= lastIndex) {
 					src = `${dirUL}/${id}${image}/${image}-${i}.${thisForamat}`
 					if (!fs.existsSync(src)) {
-						src = 'Image/no-img-300x300.png'
+						src = __dirname+'/Image/no-img-300x300.png'
 						undl = true
 					}
 					zipFiles.push(src)
@@ -697,13 +697,13 @@ function checkExportComicInfo() {
 						lastIndex = formats[formatIndex][1]
 						thisForamat = formats[formatIndex][2]
 					} catch(err) {
-						for (let j = i; j < ImagesCount; j++) zipFiles.push('Image/no-img-300x300.png')
+						for (let j = i; j < ImagesCount; j++) zipFiles.push(__dirname+'/Image/no-img-300x300.png')
 						undl = true
 						break
 					}
 					src = `${dirUL}/${id}${image}/${image}-${i}.${thisForamat}`
 					if (!fs.existsSync(src)) {
-						src = 'Image/no-img-300x300.png'
+						src = __dirname+'/Image/no-img-300x300.png'
 						undl = true
 					}
 					zipFiles.push(src)
