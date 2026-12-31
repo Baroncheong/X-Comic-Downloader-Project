@@ -20,14 +20,18 @@
 	padding: 10px;
 }
 
-#shelf-list > button {
+#shelf-list > div {
 	display: flex;
 	flex-direction: column;
-	gap: 4px;
-	padding: 8px;
 	background-color: #fff;
+	border-radius: 5px;
+}
+
+#shelf-list button {
+	padding: 8px;
+	background-color: transparent;
 	color: #222;
-	border: 1px solid #ccc;
+	border: 1px solid transparent;
 	border-radius: 5px;
 	font-family: inherit;
 	font-size: 14px;
@@ -36,9 +40,10 @@
 	cursor: pointer;
 }
 
-#shelf-list > button:hover, #shelf-list > button:focus-visible { border-color: #3498DB; box-shadow: 0 0 6px #3498DB }
+#shelf-list button:first-child { display: flex; flex-direction: column; gap: 4px; flex: 1 }
+#shelf-list button:last-child { color: #555; font-size: 12px }
+#shelf-list button:hover, #shelf-list button:focus-visible { border-color: #3498DB; box-shadow: 0 0 6px #3498DB }
 #shelf-list img { width: 100%; aspect-ratio: 5 / 7; object-fit: cover }
-#shelf-list small { color: #555 }
 
 #shelf-form {
 	display: none;

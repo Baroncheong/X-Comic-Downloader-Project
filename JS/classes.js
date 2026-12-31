@@ -1420,6 +1420,7 @@ class Slider {
 		let html = ''
 		for (let i = 0, l = list.length; i < l; i++) html += `<div i="${i}" onclick="SliderManager.Change(${i})"><img src="${esc(list[i])}" loading="lazy"><p>${i+1}</p></div>`
 		this.count = list.length
+		this.activeIndex = 0
 		document.getElementById('c-s-m-pg').innerText = this.count
 		this.overviewcon.innerHTML = html
 	}
@@ -1551,9 +1552,11 @@ class Slider {
 					case 27:
 						SliderManager.Close()
 						break
+					case 37:
 					case 65:
 						SliderManager.Prev()
 						break
+					case 39:
 					case 68:
 						SliderManager.Next()
 						break

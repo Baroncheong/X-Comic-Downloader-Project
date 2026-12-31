@@ -300,27 +300,37 @@ function ShelfRender() {
 	const books = ShelfSearch(shelfBooks, document.getElementById('shelf-search').value)
 	const add = (parent, tag, text) => { const e = document.createElement(tag); e.textContent = text; parent.appendChild(e); return e }
 	const cards = books.map(book => {
-		const card = document.createElement('button'), dir = ShelfRoot()+'\\'+book.dir
-		card.type = 'button'
-		card.title = 'Open Folder'
-		card.onclick = async () => { const err = await remote.shell.openPath(dir); if (err) PopAlert(err, 'danger') }
+		const card = document.createElement('div'), dir = ShelfRoot()+'\\'+book.dir
+		const read = add(card, 'button', ''), folder = add(card, 'button', dir)
+		read.type = folder.type = 'button'
+		read.title = 'Read'
+		read.onclick = () => ShelfRead(dir)
+		folder.title = 'Open Folder'
+		folder.onclick = async () => { const err = await remote.shell.openPath(dir); if (err) PopAlert(err, 'danger') }
 		// shortcut: covers are the full size first image, make thumbs when a big shelf scrolls slowly
-		const img = add(card, 'img', '')
+		const img = add(read, 'img', '')
 		img.loading = 'lazy'
 		img.alt = ''
 		img.onerror = () => { img.onerror = null; img.src = 'Image/no-img-300x300.png' }
 		img.src = require('url').pathToFileURL(dir+'\\'+book.cover).href
-		add(card, 'strong', book.title)
-		add(card, 'span', 'Author: '+book.author)
-		if (book.characters.length > 0) add(card, 'span', 'Characters: '+book.characters.join(', '))
-		if (book.number != '') add(card, 'span', 'Number: '+book.number)
-		add(card, 'small', dir)
+		add(read, 'strong', book.title)
+		add(read, 'span', 'Author: '+book.author)
+		if (book.characters.length > 0) add(read, 'span', 'Characters: '+book.characters.join(', '))
+		if (book.number != '') add(read, 'span', 'Number: '+book.number)
 		return card
 	})
 	document.getElementById('shelf-list').replaceChildren(...cards)
 	const empty = document.getElementById('shelf-empty')
 	empty.style.display = books.length == 0 ? 'block' : 'none'
 	empty.textContent = shelfBooks.length == 0 ? 'Drop Your Comic Zips, Pictures or Folders Here, or Use the Add Buttons.' : 'No Comic has been Found.'
+}
+
+async function ShelfRead(dir) {
+	const images = ShelfImages(await ShelfList(dir, { count:0, unread:0 }))
+	// Only from the bookshelf itself, a second click must not open the reader twice
+	if (keydownEventIndex != 6) return
+	SliderManager.Set(images.map(image => require('url').pathToFileURL(image.path).href))
+	SliderManager.Open(0)
 }
 
 function OpenBookshelf() {
