@@ -378,7 +378,7 @@ function browserJumpPage(index, page) {
 }
 
 function browserError(err, tabIndex) {
-	tabs[tabIndex].page.innerHTML = `<br><div class="alert alert-danger">${err}</div><button class="btn btn-primary" style="display:block;margin:3px auto" onclick="browserTabReload()">Reload</button>`
+	tabs[tabIndex].page.innerHTML = `<br><div class="alert alert-danger">${esc(err)}</div><button class="btn btn-primary" style="display:block;margin:3px auto" onclick="browserTabReload()">Reload</button>`
 	tabs[tabIndex].rename('*Error*')
 	tabs[tabIndex].icon.style.display = 'none'
 	console.error(err)
@@ -439,8 +439,8 @@ function clearDownloadedComics(content, site) {
 function changeButtonsToDownloading(id, site, backward) {
 	for (let i = 0, l = tabs.length; i < l; i++) {
 		if (tabs[i] != null && tabs[i].site == site) {
-			const comic_page_btns = tabs[i].page.querySelectorAll(`[ccid="${id}"]`)
-			const comic_overview = tabs[i].page.querySelectorAll(`[cid="${id}"]`)
+			const comic_page_btns = tabs[i].page.querySelectorAll(`[ccid="${CSS.escape(id)}"]`)
+			const comic_overview = tabs[i].page.querySelectorAll(`[cid="${CSS.escape(id)}"]`)
 
 			let element
 			if (!backward) {
@@ -457,9 +457,9 @@ function changeButtonsToDownloading(id, site, backward) {
 			} else {
 				let saveId
 				if (typeof(id) == 'number') saveId = id
-				else saveId = `'${id}'`
+				else saveId = esc(jsText(id))
 				for (let j = 0, n = comic_page_btns.length; j < n; j++) {
-					comic_page_btns[j].innerHTML = `<button onclick="${sites[site].downloader.replace('{id}', "this.getAttribute('cid')")}">Download</button><button class="add-to-have" onclick="AddToHave(${site}, ${saveId})">Add To Have</button>`
+					comic_page_btns[j].innerHTML = `<button onclick="${sites[site].downloader.replace('{id}', () => saveId)}">Download</button><button class="add-to-have" onclick="AddToHave(${site}, ${saveId})">Add To Have</button>`
 				}
 
 				for (let j = 0, n = comic_overview.length; j < n; j++) {
@@ -479,8 +479,8 @@ function changeButtonsToDownloading(id, site, backward) {
 function changeButtonsToDownloaded(id, site, have = false, haveBackward = false) {
 	for (let i = 0, l = tabs.length; i < l; i++) {
 		if (tabs[i] != null && tabs[i].site == site) {
-			const comic_page_btns = tabs[i].page.querySelectorAll(`[ccid="${id}"]`)
-			const comic_overview = tabs[i].page.querySelectorAll(`[cid="${id}"]`)
+			const comic_page_btns = tabs[i].page.querySelectorAll(`[ccid="${CSS.escape(id)}"]`)
+			const comic_overview = tabs[i].page.querySelectorAll(`[cid="${CSS.escape(id)}"]`)
 
 			let element
 			if (!have) {
@@ -497,7 +497,7 @@ function changeButtonsToDownloaded(id, site, have = false, haveBackward = false)
 			} else {
 				let saveId
 				if (typeof(id) == 'number') saveId = id
-				else saveId = `'${id}'`
+				else saveId = esc(jsText(id))
 
 				if (!haveBackward) {
 					for (let j = 0, n = comic_page_btns.length; j < n; j++) comic_page_btns[j].innerHTML = `<button class="remove-from-have" onclick="RemoveFromHave(${site}, ${saveId}, this)">You Have This Comic.</button>`
@@ -512,7 +512,7 @@ function changeButtonsToDownloaded(id, site, have = false, haveBackward = false)
 						comic_overview[j].setAttribute('h',1)
 					}
 				} else {
-					for (let j = 0, n = comic_page_btns.length; j < n; j++) comic_page_btns[j].innerHTML = `<button onclick="${sites[site].downloader.replace('{id}', saveId)}">Download</button><button class="add-to-have" onclick="AddToHave(${site}, ${saveId})">Add To Have</button>`
+					for (let j = 0, n = comic_page_btns.length; j < n; j++) comic_page_btns[j].innerHTML = `<button onclick="${sites[site].downloader.replace('{id}', () => saveId)}">Download</button><button class="add-to-have" onclick="AddToHave(${site}, ${saveId})">Add To Have</button>`
 			
 					for (let j = 0, n = comic_overview.length; j < n; j++) {
 						const child = comic_overview[j].children
@@ -536,7 +536,7 @@ function ImageListDownloader(list, index, saveList, error, callback) {
 		let totalSize = 0, dlSize = 0
 		dl.OnError(err => {
 			error = true
-			procressPanel.add('DL->ERR: '+err, 'danger')
+			procressPanel.add('DL->ERR: '+esc(err), 'danger')
 			procressPanel.forward(`Downloading Images (${index + 1}/${list.length})`)
 
 			ImageListDownloader(list, index + 1, saveList, error, callback)
@@ -584,7 +584,7 @@ document.getElementById('browser-tool-search-form').addEventListener('submit', e
 	const checkText = input.value.replace(/ /g, '')
 	if (checkText.length > 0) {
 		tabs[activeTabIndex].s = input.value
-		eval(sites[tabs[activeTabIndex].site].search.replace('{text}', `'${convertToURL(input.value)}'`))
+		eval(sites[tabs[activeTabIndex].site].search.replace('{text}', () => jsText(convertToURL(input.value))))
 	} else tabs[activeTabIndex].s = ''
 })
 

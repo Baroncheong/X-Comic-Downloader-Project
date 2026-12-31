@@ -8,6 +8,7 @@
 	<link rel="stylesheet" type="text/css" href="CSS/browser.css">
 	<link rel="stylesheet" type="text/css" href="CSS/slider.css">
 	<link rel="stylesheet" type="text/css" href="CSS/collections.css">
+	<link rel="stylesheet" type="text/css" href="CSS/bookshelf.css">
 	<link rel="stylesheet" type="text/css" href="CSS/action.css">
 	<link rel="stylesheet" type="text/css" href="CSS/public.css">
 	<link rel="stylesheet" type="text/css" href="CSS/xlecx.css">
@@ -27,6 +28,7 @@
 	<script type="text/javascript" src="JS/browser.js" defer></script>
 	<script type="text/javascript" src="JS/database.js" defer></script>
 	<script type="text/javascript" src="JS/collections.js" defer></script>
+	<script type="text/javascript" src="JS/bookshelf.js" defer></script>
 	<script type="text/javascript" src="JS/make-thumb.js" defer></script>
 	<script type="text/javascript" src="JS/image-optimizer.js" defer></script>
 	<script type="text/javascript" src="JS/infos.js" defer></script>
@@ -55,6 +57,7 @@
 					<div>
 						<button onclick="PageManager.Home()" title="Back to Home Page | Ctrl+H">Home</button>
 						<button onclick="openBrowser()" title="Open Browser | Ctrl+B">Browser</button>
+						<button onclick="OpenBookshelf()" title="Open Bookshelf, Add Your Own Comic Zips">Bookshelf</button>
 						<div class="menu-dropdown">
 							<p>Optimzation</p>
 							<div>
@@ -212,6 +215,34 @@
 				<button type="button" class="btn btn-success" onclick="renameCollection()">Save</button>
 			</div>
 		</div>
+	</div>
+
+	<!-- Bookshelf -->
+	<div id="bookshelf-panel" ondragover="event.preventDefault()" ondrop="ShelfDrop(event)">
+		<div id="shelf-menu">
+			<button type="button" class="btn btn-primary" onclick="ShelfChooseZips()">Add Zips</button>
+			<input id="shelf-search" type="text" aria-label="Search Bookshelf" placeholder="Search Author 作者, Character 角色, Name 漫畫名, Number 編號..." oninput="ShelfRender()">
+			<button type="button" class="btn btn-danger" onclick="CloseBookshelf()" title="Close | Esc">Close</button>
+		</div>
+		<p id="shelf-empty"></p>
+		<div id="shelf-list"></div>
+		<form id="shelf-form">
+			<div>
+				<img id="shelf-form-cover" alt="Cover">
+				<div>
+					<p id="shelf-form-title"></p>
+					<p id="shelf-form-file"></p>
+					<label>Author 作者 <input name="author" list="shelf-authors" placeholder="Not Found, Please Fill" required></label>
+					<label>Name 漫畫名 <input name="title" placeholder="Not Found, Please Fill" required></label>
+					<label>Characters 角色 (a, b, c) <input name="characters" placeholder="Not Found, You Can Fill"></label>
+					<label>Number 編號 <input name="number" placeholder="Not Found, You Can Fill"></label>
+					<datalist id="shelf-authors"></datalist>
+					<button type="submit" class="btn btn-success">Save</button>
+					<button type="button" class="btn btn-primary" id="shelf-form-skip">Skip This</button>
+					<button type="button" class="btn btn-danger" id="shelf-form-stop">Stop All</button>
+				</div>
+			</div>
+		</form>
 	</div>
 
 	<!-- Collection RightClick Menu -->

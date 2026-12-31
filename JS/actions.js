@@ -1,10 +1,17 @@
+// Website and saved text must pass through esc() to go in HTML and jsText() to go in code, esc(jsText()) for onclick="" and similar
+function esc(text) {
+	return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+}
+
+function jsText(text) { return JSON.stringify(String(text)) }
+
 function error(txt, onclick) {
-	let err = txt.toString()
+	let err = esc(txt)
 	err = err.replace(/\n/gi, '<br>')
 	const element = document.createElement('div')
 	element.classList.add('action-error')
 
-	console.error(err)
+	console.error(txt)
 	let html = `<div></div><div><p>${err}</p>`
 	if (onclick == null) html += `<button class="btn btn-danger" onclick="this.parentElement.parentElement.remove()">OK</button></div></div>`
 	else html += `<button onclick="${onclick}">OK</button></div>`
@@ -15,7 +22,7 @@ function error(txt, onclick) {
 
 function errorSelector(txt, buttons, bgClose = false) {
 	let err = txt || null
-	if (err != null) err = err.replace(/\n/gi, '<br>')
+	if (err != null) err = esc(err).replace(/\n/gi, '<br>')
 	const element = document.createElement('div')
 	element.classList.add('action-error')
 
@@ -45,7 +52,7 @@ function errorList(list, style) {
 
 	let html = `<div onclick="this.parentElement.remove()"></div><div>`
 	for (let i = 0; i < list.length; i++) {
-		html += `<div>${list[i]}</div>`
+		html += `<div>${esc(list[i])}</div>`
 	}
 	html += '</div>'
 	element.innerHTML = html

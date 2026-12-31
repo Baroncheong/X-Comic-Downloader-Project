@@ -47,7 +47,7 @@ function LoadCollections() {
 			} else image = 'Image/no-img-300x300.png'
 
 			html += `<div onmousedown="OnCollectionMouseDown(${i})"><img src="${image}?${time}" loading="lazy"><span>${collectionsDB[i][1].length}</span><div></div>
-			<p>${collectionsDB[i][0]}</p></div>`
+			<p>${esc(collectionsDB[i][0])}</p></div>`
 		}
 	}
 
@@ -99,8 +99,8 @@ function openAddComicToCollection(comic_id) {
 	document.getElementById('comic-collection-panel').style.display = 'flex'
 	let html = ''
 	for (let i = 0; i < collectionsDB.length; i++) {
-		if (collectionsDB[i][1].indexOf(comic_id) > -1) html += `<div><p>${collectionsDB[i][0]}</p><button type="button" class="btn btn-danger" onclick="RemoveComicToCollection(this, ${i}, ${comic_id})">Remove</button></div>`
-		else html += `<div><p>${collectionsDB[i][0]}</p><button type="button" class="btn btn-success" onclick="AddComicToCollection(this, ${i}, ${comic_id})">Add</button></div>`
+		if (collectionsDB[i][1].indexOf(comic_id) > -1) html += `<div><p>${esc(collectionsDB[i][0])}</p><button type="button" class="btn btn-danger" onclick="RemoveComicToCollection(this, ${i}, ${comic_id})">Remove</button></div>`
+		else html += `<div><p>${esc(collectionsDB[i][0])}</p><button type="button" class="btn btn-success" onclick="AddComicToCollection(this, ${i}, ${comic_id})">Add</button></div>`
 	}
 	ComicCollectionPanelContainer.innerHTML = html
 }

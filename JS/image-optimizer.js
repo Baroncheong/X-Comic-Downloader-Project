@@ -100,7 +100,7 @@ function OptimizeComicImages(comic_id, opened_comic, keyEvent) {
 function convertImagesToOptimize(list, index, comic_id, image, callback) {
 	if (index == list.length) {
 		db.comics.update({_id:comic_id}, { $set: {o:0} }, {}, (err, doc) => {
-			if (err) procressPanel.add('ConvertImageToOptimize: '+err, 'danger')
+			if (err) procressPanel.add('ConvertImageToOptimize: '+esc(err), 'danger')
 			if (setting.auto_close_optimize_panel) {
 				procressPanel.reset(1)
 				callback()
@@ -134,7 +134,7 @@ function convertImagesToOptimize(list, index, comic_id, image, callback) {
 			optimizeConvertSize += fs.statSync(`${dirUL}/${comic_id}${image}/${list[index][0]}`).size
 			procressPanel.add(`Warning: Img ${index+1} -> Cannot Optimize .gif Files`, 'warning')
 		} catch(err) {
-			procressPanel.add('CheckingFileSize->Err: '+err, 'danger')
+			procressPanel.add('CheckingFileSize->Err: '+esc(err), 'danger')
 		}
 
 		procressPanel.forward(`Optimizing Image (${index+1}/${list.length})...`)
@@ -155,7 +155,7 @@ function convertImagesToOptimize(list, index, comic_id, image, callback) {
 					fs.renameSync(`${dirTmp}/${list[index][0]}`, `${dirUL}/${comic_id}${image}/${list[index][0]}`)
 				}
 			} catch(err) {
-				procressPanel.add('SavingFileSize: '+err, 'danger')
+				procressPanel.add('SavingFileSize: '+esc(err), 'danger')
 			}
 
 			procressPanel.forward(`Optimizing Image (${index+1}/${list.length})...`)
@@ -168,7 +168,7 @@ function convertImagesToOptimize(list, index, comic_id, image, callback) {
 				optimizeConvertSize += fs.statSync(`${dirUL}/${comic_id}${image}/${list[index][0]}`).size
 			} catch(err2) {}
 
-			procressPanel.add(`Error: Img ${index+1} -> `+err, 'danger')
+			procressPanel.add(`Error: Img ${index+1} -> `+esc(err), 'danger')
 			procressPanel.forward(`Optimizing Image (${index+1}/${list.length})...`)
 			setTimeout(() => {
 				convertImagesToOptimize(list, index + 1, comic_id, image, callback) 
@@ -189,7 +189,7 @@ function convertImagesToOptimize(list, index, comic_id, image, callback) {
 					fs.renameSync(`${dirTmp}/${list[index][0]}`, `${dirUL}/${comic_id}${image}/${list[index][0]}`)
 				}
 			} catch(err) {
-				procressPanel.add('SavingFileSize: '+err, 'danger')
+				procressPanel.add('SavingFileSize: '+esc(err), 'danger')
 			}
 
 			procressPanel.forward(`Optimizing Image (${index+1}/${list.length})...`)
@@ -202,7 +202,7 @@ function convertImagesToOptimize(list, index, comic_id, image, callback) {
 				optimizeConvertSize += fs.statSync(`${dirUL}/${comic_id}${image}/${list[index][0]}`).size
 			} catch(err2) {}
 
-			procressPanel.add(`Error: Img ${index+1} -> `+err, 'danger')
+			procressPanel.add(`Error: Img ${index+1} -> `+esc(err), 'danger')
 			procressPanel.forward(`Optimizing Image (${index+1}/${list.length})...`)
 			setTimeout(() => {
 				convertImagesToOptimize(list, index + 1, comic_id, image, callback) 
@@ -215,7 +215,7 @@ function convertImagesToOptimize(list, index, comic_id, image, callback) {
 				optimizeConvertSize += size
 				procressPanel.addMini(`Img ${index+1} - From: <span class="tx-secendery tx-underline">${formatBytes(optimizeLog[index])}</span> To: <span class="tx-secendery tx-underline">${formatBytes(size)}</span>`)
 			} catch(err) {
-				procressPanel.add('SavingFileSize: '+err, 'danger')
+				procressPanel.add('SavingFileSize: '+esc(err), 'danger')
 			}
 
 			procressPanel.forward(`Optimizing Image (${index+1}/${list.length})...`)
@@ -223,7 +223,7 @@ function convertImagesToOptimize(list, index, comic_id, image, callback) {
 				convertImagesToOptimize(list, index + 1, comic_id, image, callback) 
 			}, 1)
 		}).catch(err => {
-			procressPanel.add(`Error: Img ${index+1} -> `+err, 'danger')
+			procressPanel.add(`Error: Img ${index+1} -> `+esc(err), 'danger')
 			procressPanel.forward(`Optimizing Image (${index+1}/${list.length})...`)
 			setTimeout(() => {
 				convertImagesToOptimize(list, index + 1, comic_id, image, callback) 
@@ -242,7 +242,7 @@ function convertImagesToOptimize(list, index, comic_id, image, callback) {
 				convertImagesToOptimize(list, index + 1, comic_id, image, callback) 
 			}, 1)
 		} catch(err) {
-			procressPanel.add(`Error: Img ${index+1} -> `+err, 'danger')
+			procressPanel.add(`Error: Img ${index+1} -> `+esc(err), 'danger')
 			procressPanel.forward(`Optimizing Image (${index+1}/${list.length})...`)
 			setTimeout(() => {
 				convertImagesToOptimize(list, index + 1, comic_id, image, callback) 
@@ -320,7 +320,7 @@ function ConvertDocToOptimzationList(docList) {
 			for (let j = 0; j < i; j++) {
 				if (urls[j][1] != 'gif' && urls[i][1] != null && optimizingValidFormats.indexOf(urls[i][1]) > -1) fs.renameSync(`${dirTmp}/${urls[j][0]}`, `${dirUL}/${docList[4]}${docList[1]}/${urls[j][0]}`)
 			}
-			procressPanel.add(`Comic "${docList[0]}"->Err: `+err, 'danger')
+			procressPanel.add(`Comic "${esc(docList[0])}"->Err: `+esc(err), 'danger')
 			return null
 		}
 	}
@@ -328,7 +328,7 @@ function ConvertDocToOptimzationList(docList) {
 	optimizeAllFullSize += optimizeFullSize
 
 	if (found == false) {
-		procressPanel.add(`Comic "${docList[0]}", Doesn't have any Image Downloaded`, 'danger')
+		procressPanel.add(`Comic "${esc(docList[0])}", Doesn't have any Image Downloaded`, 'danger')
 		return null
 	}
 	else return urls
@@ -359,8 +359,8 @@ function OptimizeAll(docList, index, maxLength, list) {
 	if (index == list.length) {
 		procressPanel.clearMini()
 		db.comics.update({_id:docList[0][4]}, { $set: {o:0} }, {}, (err, doc) => {
-			if (err) procressPanel.add(`Comic "${docList[0][0]}" -> SaveComicOptimizedInDatabase: ${err}`, 'danger')
-			else procressPanel.add(`Comic "${docList[0][0]}" -> <span class="tx-danger">${formatBytes(optimizeFullSize)}</span> To <span class="tx-danger">${formatBytes(optimizeConvertSize)}</span>`)
+			if (err) procressPanel.add(`Comic "${esc(docList[0][0])}" -> SaveComicOptimizedInDatabase: ${esc(err)}`, 'danger')
+			else procressPanel.add(`Comic "${esc(docList[0][0])}" -> <span class="tx-danger">${formatBytes(optimizeFullSize)}</span> To <span class="tx-danger">${formatBytes(optimizeConvertSize)}</span>`)
 			if (optimizeConvertSize > 0 && !Number.isNaN(optimizeConvertSize)) optimizeAllConvertSize += optimizeConvertSize
 			docList.shift()
 			OptimizeAll(docList, 0, maxLength)
@@ -394,7 +394,7 @@ function OptimizeAll(docList, index, maxLength, list) {
 			optimizeConvertSize += fs.statSync(`${dirUL}/${docList[0][4]}${docList[0][1]}/${list[index][0]}`).size
 			procressPanel.addMini(`Img ${index+1} -> Cannot Optimize .gif Files`, 'warning')
 		} catch(err) {
-			procressPanel.addMini(`Img ${index+1} -> CheckingFileSize->Err: `+err, 'danger')
+			procressPanel.addMini(`Img ${index+1} -> CheckingFileSize->Err: `+esc(err), 'danger')
 		}
 
 		procressPanel.forward(`(${maxLength - docList.length + 1}/${maxLength}) Optimizing Image (${index+1}/${list.length})...`)
@@ -415,7 +415,7 @@ function OptimizeAll(docList, index, maxLength, list) {
 					fs.renameSync(`${dirTmp}/${list[index][0]}`, `${dirUL}/${docList[0][4]}${docList[0][1]}/${list[index][0]}`)
 				}
 			} catch(err) {
-				procressPanel.addMini(`Img ${index+1} -> SavingFileSize: ${err}`, 'danger')
+				procressPanel.addMini(`Img ${index+1} -> SavingFileSize: ${esc(err)}`, 'danger')
 			}
 
 			procressPanel.forward(`(${maxLength - docList.length + 1}/${maxLength}) Optimizing Image (${index+1}/${list.length})...`)
@@ -428,7 +428,7 @@ function OptimizeAll(docList, index, maxLength, list) {
 				optimizeConvertSize += fs.statSync(`${dirUL}/${docList[0][4]}${docList[0][1]}/${list[index][0]}`).size
 			} catch(err2) {}
 
-			procressPanel.addMini(`Img ${index+1} -> ${err}`, 'danger')
+			procressPanel.addMini(`Img ${index+1} -> ${esc(err)}`, 'danger')
 			procressPanel.forward(`(${maxLength - docList.length + 1}/${maxLength}) Optimizing Image (${index+1}/${list.length})...`)
 			setTimeout(() => {
 				OptimizeAll(docList, index + 1, maxLength, list)
@@ -449,7 +449,7 @@ function OptimizeAll(docList, index, maxLength, list) {
 					fs.renameSync(`${dirTmp}/${list[index][0]}`, `${dirUL}/${docList[0][4]}${docList[0][1]}/${list[index][0]}`)
 				}
 			} catch(err) {
-				procressPanel.addMini(`Img ${index+1} -> SavingFileSize: ${err}`, 'danger')
+				procressPanel.addMini(`Img ${index+1} -> SavingFileSize: ${esc(err)}`, 'danger')
 			}
 
 			procressPanel.forward(`(${maxLength - docList.length + 1}/${maxLength}) Optimizing Image (${index+1}/${list.length})...`)
@@ -462,7 +462,7 @@ function OptimizeAll(docList, index, maxLength, list) {
 				optimizeConvertSize += fs.statSync(`${dirUL}/${docList[0][4]}${docList[0][1]}/${list[index][0]}`).size
 			} catch(err2) {}
 
-			procressPanel.addMini(`Img ${index+1} -> ${err}`, 'danger')
+			procressPanel.addMini(`Img ${index+1} -> ${esc(err)}`, 'danger')
 			procressPanel.forward(`(${maxLength - docList.length + 1}/${maxLength}) Optimizing Image (${index+1}/${list.length})...`)
 			setTimeout(() => {
 				OptimizeAll(docList, index + 1, maxLength, list)
@@ -475,7 +475,7 @@ function OptimizeAll(docList, index, maxLength, list) {
 				optimizeConvertSize += size
 				procressPanel.addMini(`Img ${index+1} - From: <span class="tx-secendery tx-underline">${formatBytes(optimizeLog[index])}</span> To: <span class="tx-secendery tx-underline">${formatBytes(size)}</span>`)
 			} catch(err) {
-				procressPanel.addMini(`Img ${index+1} -> SavingFileSize: ${err}`, 'danger')
+				procressPanel.addMini(`Img ${index+1} -> SavingFileSize: ${esc(err)}`, 'danger')
 			}
 
 			procressPanel.forward(`(${maxLength - docList.length + 1}/${maxLength}) Optimizing Image (${index+1}/${list.length})...`)
@@ -483,7 +483,7 @@ function OptimizeAll(docList, index, maxLength, list) {
 				OptimizeAll(docList, index + 1, maxLength, list)
 			}, 1)
 		}).catch(err => {
-			procressPanel.addMini(`Img ${index+1} -> ${err}`, 'danger')
+			procressPanel.addMini(`Img ${index+1} -> ${esc(err)}`, 'danger')
 			procressPanel.forward(`(${maxLength - docList.length + 1}/${maxLength}) Optimizing Image (${index+1}/${list.length})...`)
 			setTimeout(() => {
 				OptimizeAll(docList, index + 1, maxLength, list)
@@ -500,7 +500,7 @@ function OptimizeAll(docList, index, maxLength, list) {
 				OptimizeAll(docList, index + 1, maxLength, list)
 			}, 1)
 		} catch(err) {
-			procressPanel.addMini(`Img ${index+1} -> ${err}`, 'danger')
+			procressPanel.addMini(`Img ${index+1} -> ${esc(err)}`, 'danger')
 			procressPanel.forward(`(${maxLength - docList.length + 1}/${maxLength}) Optimizing Image (${index+1}/${list.length})...`)
 			setTimeout(() => {
 				OptimizeAll(docList, index + 1, maxLength, list)

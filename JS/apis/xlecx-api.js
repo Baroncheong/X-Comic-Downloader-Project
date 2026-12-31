@@ -22,23 +22,67 @@ class XlecxAPI {
 	}
 
 	#getOverviewPages(text) {
-		return Number(text.replace('img', '').replace('images', '').replace('pages', '').replace('page', '').replace('стр.', '').replace('шьп', '').replace(/ /g, ''))
-	}
-
-	#getPagnitionNumber(text, list = []) {
-		let txt = text.replace('http://','').replace('https://','').replace('xlecx.one','').replace('xlecx.org','').replace('xlecx.com','')
-		for (let i = 0; i < list.length; i++) txt = txt.replace(list[i],'')
-		return Number(txt.replace('/page/','').replace(/\//g,''))
+		// Video posts show a duration (01:26) instead of an image count
+		const pages = parseInt(text)
+		return Number.isNaN(pages) || text.includes(':') ? null : pages
 	}
 
 	#getThumb(text) {
-		return text.replace('http://','').replace('https://','').replace('xlecx.one','').replace('xlecx.org','').replace('xlecx.com','')
+		return text.replace(/^(https?:)?\/\/(www\.)?xlecx\.(one|org|com)/, '')
+	}
+
+	#parseCards(htmlDoc) {
+		const arr = [], cards = htmlDoc.querySelectorAll('a.thumb--model')
+		for (let i = 0; i < cards.length; i++) {
+			const url = cards[i].getAttribute('href'), label = cards[i].querySelector('.thumb__label--time'), img = cards[i].querySelector('.thumb__img img')
+			arr.push({
+				"id": this.#lastSlash(url),
+				"title": cards[i].querySelector('.thumb__title').textContent,
+				"thumb": img == null ? '' : this.#getThumb(img.getAttribute('data-src') || img.getAttribute('src') || ''),
+				"pages": label == null ? null : this.#getOverviewPages(label.textContent),
+				"url": url
+			})
+		}
+		return arr
+	}
+
+	#parsePagination(htmlDoc) {
+		const arr = [], li = htmlDoc.querySelectorAll('.pagination__pages > *')
+		for (let i = 0; i < li.length; i++) {
+			let value = li[i].textContent.trim(), page = null
+			if (value == 'Back') value = '<'
+			else if (value == 'Next') value = '>'
+
+			if (li[i].tagName != 'SPAN') {
+				// Search pages use onclick="list_submit(2)", Links to the first page have no number
+				const num = (li[i].getAttribute('onclick') || li[i].getAttribute('href')).match(/(?:list_submit\(|\/page\/)(\d+)/)
+				page = num == null ? 1 : Number(num[1])
+			}
+			arr.push([value, page])
+		}
+		return arr
+	}
+
+	#parseCategories(htmlDoc) {
+		const arr = [], li = htmlDoc.querySelectorAll('select[name="cat"] option')
+		for (let i = 0; i < li.length; i++) if (li[i].value != '') arr.push({ "name": li[i].textContent.trim(), "url": 'f/cat='+li[i].value })
+		return arr
+	}
+
+	#parseList(html, category) {
+		const arr = {}, htmlDoc = new DOMParser().parseFromString(html, 'text/html')
+		if (htmlDoc.getElementById('dle-content') == null) throw 'Site Layout is Changed, Cannot Read This Page.'
+		if (category == true) arr.categories = this.#parseCategories(htmlDoc)
+		const content = this.#parseCards(htmlDoc)
+		if (content.length > 0) {
+			arr.content = content
+			arr.pagination = this.#parsePagination(htmlDoc)
+		} else if (category == false) return null
+		return arr
 	}
 
 	getPage(options = {page:1, random:false, pagination:true, category:false}, callback) {
 		const page = options.page || 1
-		const random = options.random || false
-		const pagination = options.pagination || true
 		const category = options.category || false
 		callback = callback || null
 		const url = this.baseURL+'/page/'+page+'/'
@@ -54,80 +98,9 @@ class XlecxAPI {
 			}
 			return response.text()
 		}).then(html => {
-			const parser = new DOMParser()
-			const arr = {}, slashReg = new RegExp('/', 'g'), htmlDoc = parser.parseFromString(html, 'text/html')
-			let gg = 0, bb = 0, li, hasPost = false, container, save, save2
-			container = htmlDoc.getElementsByClassName('main')[0].children
-			
-			// Category
-			if (category == true) {
-				arr.categories = []
-				li = htmlDoc.getElementsByClassName('side-bc')[0].getElementsByTagName('a')
-				for (let i=0; i<li.length; i++) arr.categories.push({ "name": li[i].textContent, "url": li[i].getAttribute('href').replace(this.baseURL+'/', '').replace(slashReg, '') })
-			}
-
-			// Random
-			if (random == true) {
-				arr.random = []
-				for (let i=2; i <= 13; i++) {
-					gg = container[i].getElementsByClassName('th-img img-resp-h')[0].getAttribute('href')
-					bb = container[i].getElementsByClassName('th-time icon-l')[0]
-					if (bb != undefined) bb = this.#getOverviewPages(bb.textContent)
-					else bb = null
-
-					arr.random.push({
-						"id": this.#lastSlash(gg),
-						"title": container[i].getElementsByClassName('th-title')[0].textContent,
-						"thumb": this.#getThumb(container[i].getElementsByTagName('img')[0].getAttribute('src')),
-						"pages": bb,
-						"url": gg
-					})
-				}
-			}
-
-			li = container[0].children
-			if (li.length != 0) {
-				arr.content = []
-				hasPost = true
-				// Content
-				for (let i = 0; i < li.length; i++) {
-					if (li[i].className != 'thumb') continue
-					save = li[i].children[0].children
-					save2 = save[0].children
-					gg = save[0].getAttribute('href')
-					bb = save2[2]
-					if (bb != undefined) bb = this.#getOverviewPages(bb.textContent)
-					else bb = null
-					
-					arr.content.push({
-						"id": this.#lastSlash(gg),
-						"title": save[1].textContent,
-						"thumb": this.#getThumb(save2[0].getAttribute('src')),
-						"pages": bb,
-						"url": gg
-					})
-				}
-
-				// Pagination
-				arr.pagination = []
-				if (pagination == true) {
-					li = htmlDoc.getElementById('bottom-nav').querySelector('.navigation').children
-					for (let i = 0; i < li.length; i++) {
-						let value, pPage
-						if (li[i].textContent == "") {
-							if (i == li.length - 1) value = ">"
-							else value = "<"
-						} else value = li[i].textContent
-
-						if (li[i].tagName == 'SPAN') pPage = null
-						else pPage = this.#getPagnitionNumber(li[i].getAttribute('href'))
-						
-						arr.pagination.push([value, pPage])
-					}
-				}
-			}
-
-			if (hasPost == false && category == false && random == false) arr = null
+			const arr = this.#parseList(html, category)
+			// The site no longer has a random section, but the UI still loops over it
+			if (arr != null) arr.random = []
 			callback(null, arr)
 		}).catch(err => {
 			if (err == 'TypeError: Failed to fetch') err = 'Connection Timeout, Check Internet Connection.'
@@ -150,11 +123,7 @@ class XlecxAPI {
 			}
 			return response.text()
 		}).then(html => {
-			const parser = new DOMParser()
-			const htmlDoc = parser.parseFromString(html, 'text/html'), slashReg = new RegExp('/', 'g'), arr = []
-			let li = htmlDoc.getElementsByClassName('side-bc')[0].getElementsByTagName('a')
-			for (let i=0; i<li.length; i++) arr.push({ "name": li[i].textContent, "url": li[i].getAttribute('href').replace(this.baseURL, '').replace(slashReg, '') })
-			callback(null, arr)
+			callback(null, this.#parseCategories(new DOMParser().parseFromString(html, 'text/html')))
 		}).catch(err => {
 			if (err == 'TypeError: Failed to fetch') err = 'Connection Timeout, Check Internet Connection.'
 			callback(err, null)
@@ -165,8 +134,6 @@ class XlecxAPI {
 		name = name || null
 		if (name == null) throw "You can't Set name to Null."
 		const page = options.page || 1
-		const random = options.random || false
-		const pagination = options.pagination || true
 		const category = options.category || false
 		const url = this.baseURL+'/'+name+'/page/'+page+'/'
 		callback = callback || null
@@ -182,84 +149,9 @@ class XlecxAPI {
 			}
 			return response.text()
 		}).then(html => {
-			const parser = new DOMParser()
-			const arr = {}, slashReg = new RegExp('/', 'g'), htmlDoc = parser.parseFromString(html, 'text/html')
-			let gg = 0, bb = 0, li, hasPost = false, container, save, save2
-			container = htmlDoc.getElementsByClassName('main')[0].children
-			
-			// Category
-			if (category == true) {
-				arr.categories = []
-				li = htmlDoc.getElementsByClassName('side-bc')[0].getElementsByTagName('a')
-				for (let i=0; i<li.length; i++) arr.categories.push({ "name": li[i].textContent, "url": li[i].getAttribute('href').replace(this.baseURL+'/', '').replace(slashReg, '') })
-			}
-
-			// Random
-			if (random == true) {
-				arr.random = []
-				for (let i=2; i<=13; i++) {
-					gg = container[i].getElementsByClassName('th-img img-resp-h')[0].getAttribute('href')
-					bb = container[i].getElementsByClassName('th-time icon-l')[0]
-					if (bb != undefined) bb = this.#getOverviewPages(bb.textContent)
-					else bb = null
-
-					arr.random.push({
-						"id": this.#lastSlash(gg),
-						"title": container[i].getElementsByClassName('th-title')[0].textContent,
-						"thumb": this.#getThumb(container[i].getElementsByTagName('img')[0].getAttribute('src').replace('http://xlecx.com', '')),
-						"pages": bb,
-						"url": gg
-					})
-				}
-			}
-
-			li = container[0].children
-			if (li.length != 0) {
-				arr.content = []
-				hasPost = true
-				// Contents
-				for (let i = 0; i < li.length; i++) {
-					if (li[i].className != 'thumb') continue
-					save = li[i].children[0].children
-					save2 = save[0].children
-					gg = save[0].getAttribute('href')
-					bb = save2[2]
-					if (bb != undefined) bb = this.#getOverviewPages(bb.textContent)
-					else bb = null
-	
-					arr.content.push({
-						"id": this.#lastSlash(gg),
-						"title": save[1].textContent,
-						"thumb": this.#getThumb(save2[0].getAttribute('src')),
-						"pages": bb,
-						"url": gg
-					})
-				}
-
-				// Pagination
-				arr.pagination = []
-				if (pagination == true) {
-					li = htmlDoc.getElementById('bottom-nav').querySelector('.navigation').children
-					for (let i = 0; i < li.length; i++) {
-						let value, pPage
-
-						if (li[i].textContent == "") {
-							if (i == li.length - 1) value = ">"
-							else value = "<"
-						} else value = li[i].textContent
-						
-						if (li[i].getAttribute('href') == null) pPage = null
-						else pPage = Number(li[i].getAttribute('href').replace((this.baseURL+'/'+name+'/page/').replace(/ /g, '%20'), '').replace(slashReg, ''))
-
-						if (li[i].tagName == 'SPAN') pPage = null
-						else pPage = this.#getPagnitionNumber(li[i].getAttribute('href'), name)
-						
-						arr.pagination.push([value, pPage])
-					}
-				}
-			}
-
-			if (hasPost == false && category == false && random == false) arr = null
+			const arr = this.#parseList(html, category)
+			// The site no longer has a random section, but the UI still loops over it
+			if (arr != null) arr.random = []
 			callback(null, arr)
 		}).catch(err => {
 			if (err == 'TypeError: Failed to fetch') err = 'Connection Timeout, Check Internet Connection.'
@@ -267,9 +159,8 @@ class XlecxAPI {
 		})
 	}
 
-	getComic(id, options = {raw:false, related:true}, callback) {
-		const raw = options.raw || false
-		const related = options.related || true
+	getComic(id, options = {related:true}, callback) {
+		const related = options.related != false
 		const url = this.baseURL+'/'+id
 		callback = callback || null
 
@@ -284,113 +175,39 @@ class XlecxAPI {
 			}
 			return response.text()
 		}).then(html => {
-			const parser = new DOMParser()
-			const htmlDoc = parser.parseFromString(html, 'text/html')
-			let gg = 0, bb = 0, arr = {}
+			const htmlDoc = new DOMParser().parseFromString(html, 'text/html'), arr = {}
+			const post = htmlDoc.querySelector('article.page')
+			if (post == null) throw 'Comic Not Found.'
+			arr.url = url
+			arr.title = post.getElementsByTagName('h1')[0].textContent
 
-			let li = htmlDoc.getElementsByClassName('main')[0].getElementsByClassName('full-in')
-			if (li.length != 0) {
-				li = li[0]
-				arr.url = url
-				arr.title = li.getElementsByTagName('h1')[0].textContent
-				arr.images = []
-				let info = li.getElementsByClassName('full-tags')
+			// Groups, Artists, Parody, Tags
+			const infos = { groups: this.groupURL, artists: this.artistURL, parody: this.parodyURL, tags: this.tagURL }
+			for (const name in infos) {
+				const li = post.querySelectorAll(`.page__subinfo a[href*="${infos[name]}"]`)
+				if (li.length == 0) continue
+				arr[name] = []
+				for (let i = 0; i < li.length; i++) arr[name].push({ "name": li[i].textContent, "url": li[i].getAttribute('href') })
+			}
 
-				// Groups
-				if (info.length >= 1 && info[0].children.length > 0) {
-					arr.groups = []
-					let t = info[0].getElementsByTagName('a')
-					for (let i=0; i<t.length; i++) {
-						arr.groups.push({
-							"name": t[i].textContent,
-							"url": t[i].getAttribute('href')
-						})
-					}
-				}
+			// Images, The gallery markup depends on the age of the post
+			arr.images = []
+			let li = htmlDoc.querySelectorAll('.xfieldimagegallery img')
+			if (li.length == 0) li = htmlDoc.querySelectorAll('.imagegall23 img')
+			if (li.length == 0) li = htmlDoc.querySelectorAll('.page__text img')
+			const passed = new Set()
+			for (let i = 0; i < li.length; i++) {
+				const thumb = this.#getThumb(li[i].getAttribute('data-src') || li[i].getAttribute('src') || '')
+				if (!thumb.startsWith('/uploads/') || passed.has(thumb)) continue
+				passed.add(thumb)
+				arr.images.push({ "src": thumb.replace('/thumbs/', '/'), "thumb": thumb })
+			}
 
-				// Artist
-				if (info.length >= 2 && info[1].children.length > 0) {
-					arr.artists = []
-					let t = info[1].getElementsByTagName('a')
-					for (let i=0; i<t.length; i++) {
-						arr.artists.push({
-							"name": t[i].textContent,
-							"url": t[i].getAttribute('href')
-						})
-					}
-				}
-
-				// Parody
-				if (info.length >= 3 && info[2].children.length > 0) {
-					arr.parody = []
-					let t = info[2].getElementsByTagName('a')
-					for (let i=0; i<t.length; i++) {
-						arr.parody.push({
-							"name": t[i].textContent,
-							"url": t[i].getAttribute('href')
-						})
-					}
-				}
-
-				// Tags
-				if (info.length >= 4 && info[3].children.length > 0) {
-					arr.tags = []
-					let t = info[3].getElementsByTagName('a')
-					for (let i=0; i<t.length; i++) {
-						arr.tags.push({
-							"name": t[i].textContent,
-							"url": t[i].getAttribute('href')
-						})
-					}
-				}
-
-				// Images
-				gg = li.getElementsByClassName('f-desc full-text clearfix')[0].getElementsByTagName('img')
-				if (raw == true) {
-					for (let i=0; i<gg.length; i++) {
-						bb = this.baseURL+gg[i].getAttribute('data-src')
-						bb = bb.replace('http://xlecx.com', '')
-						arr.images.push({
-							"src": bb.replace("/thumbs/", "/"),
-							"thumb": bb
-						})
-					}
-				} else {
-					for (let i=0; i<gg.length; i++) {
-						bb = gg[i].getAttribute('data-src')
-						bb = bb.replace('http://xlecx.com', '')
-						arr.images.push({
-							"src": bb.replace("/thumbs/", "/"),
-							"thumb": bb
-						})
-					}
-				}
-
-				// Related
-				if (related == true) {
-					gg = htmlDoc.getElementsByClassName('main')[0].getElementsByClassName('floats clearfix')
-					if (gg.length > 0) {
-						li = gg[0].getElementsByClassName('thumb')
-						if (li.length > 0) {
-							arr.related = []
-							for (let i = 0; i < li.length; i++) {
-								gg = li[i].getElementsByClassName('th-img img-resp-h')[0].getAttribute('href')
-								bb = li[i].getElementsByClassName('th-time icon-l')[0]
-								if (bb != undefined) bb = this.#getOverviewPages(bb.textContent)
-								else bb = null
-	
-								arr.related.push({
-									"id": this.#lastSlash(gg),
-									"title": li[i].getElementsByClassName('th-title')[0].textContent,
-									"thumb": this.#getThumb(li[i].getElementsByTagName('img')[0].getAttribute('src')),
-									"pages": bb,
-									"url": gg
-								})
-							}
-						}
-					}
-				}
-			} else arr = null
+			// Related
+			if (related == true) {
+				const cards = this.#parseCards(htmlDoc)
+				if (cards.length > 0) arr.related = cards
+			}
 
 			callback(null, arr)
 		}).catch(err => {
@@ -414,35 +231,8 @@ class XlecxAPI {
 			}
 			return response.text()
 		}).then(html => {
-			const parser = new DOMParser()
-			const htmlDoc = parser.parseFromString(html, 'text/html')
-			let gg = 0, bb = 0, arr = [], li
-
-			li = htmlDoc.getElementsByClassName('main')[0].getElementsByClassName('full-in')
-			if (li.length != 0) {
-				gg = htmlDoc.getElementsByClassName('main')[0].getElementsByClassName('floats clearfix')
-				if (gg.length > 0) {
-					li = gg[0].getElementsByClassName('thumb')
-					if (li.length > 0) {
-						for (let i = 0; i < li.length; i++) {
-							gg = li[i].getElementsByClassName('th-img img-resp-h')[0].getAttribute('href')
-							bb = li[i].getElementsByClassName('th-time icon-l')[0]
-							if (bb != undefined) bb = this.#getOverviewPages(bb.textContent)
-							else bb = null
-
-							arr.push({
-								"id": this.#lastSlash(gg),
-								"title": li[i].getElementsByClassName('th-title')[0].textContent,
-								"thumb": this.#getThumb(li[i].getElementsByTagName('img')[0].getAttribute('src')),
-								"pages": bb,
-								"url": gg
-							})
-						}
-					} else arr = null
-				} else arr = null
-			} else arr = null
-
-			callback(null, arr)
+			const arr = this.#parseCards(new DOMParser().parseFromString(html, 'text/html'))
+			callback(null, arr.length > 0 ? arr : null)
 		}).catch(err => {
 			if (err == 'TypeError: Failed to fetch') err = 'Connection Timeout, Check Internet Connection.'
 			callback(err, null)
@@ -465,26 +255,10 @@ class XlecxAPI {
 			}
 			return response.text()
 		}).then(html => {
-			const parser = new DOMParser()
-			const arr = {}, slashReg = new RegExp('/', 'g'), htmlDoc = parser.parseFromString(html, 'text/html')
-			let gg = 0, li
-
-			li = htmlDoc.getElementsByClassName('clouds_xsmall')
-			arr.tags = []
-			for (let i=0; i<li.length; i++) {
-				gg = li[i].children[0]
-				arr.tags.push({
-					"name": gg.textContent,
-					"url": gg.getAttribute('href')
-				})
-			}
-
-			if (category == true) {
-				arr.categories = []
-				li = htmlDoc.getElementsByClassName('side-bc')[0].getElementsByTagName('a')
-				for (let i=0; i<li.length; i++) arr.categories.push({ "name": li[i].textContent, "url": li[i].getAttribute('href').replace(this.baseURL+'/', '').replace(slashReg, '') })
-			}
-
+			const arr = { tags: [] }, htmlDoc = new DOMParser().parseFromString(html, 'text/html')
+			const li = htmlDoc.querySelectorAll('[class^="clouds_"] a')
+			for (let i = 0; i < li.length; i++) arr.tags.push({ "name": li[i].textContent, "url": li[i].getAttribute('href') })
+			if (category == true) arr.categories = this.#parseCategories(htmlDoc)
 			callback(null, arr)
 		}).catch(err => {
 			if (err == 'TypeError: Failed to fetch') err = 'Connection Timeout, Check Internet Connection.'
@@ -496,7 +270,6 @@ class XlecxAPI {
 		name = name || null
 		if (name == null) throw "You can't Set name to Null."
 		const page = options.page || 1
-		const pagination = options.pagination || true
 		const category = options.category || false
 		const url = this.baseURL+this.groupURL+name+'/page/'+page+'/'
 		callback = callback || null
@@ -512,68 +285,7 @@ class XlecxAPI {
 			}
 			return response.text()
 		}).then(html => {
-			const parser = new DOMParser()
-			const arr = {}, slashReg = new RegExp('/', 'g'), htmlDoc = parser.parseFromString(html, 'text/html')
-			let gg = 0, bb = 0, li, hasPost = false, container, save, save2
-			container = htmlDoc.getElementsByClassName('main')[0].children
-			
-			// Category
-			if (category == true) {
-				arr.categories = []
-				li = htmlDoc.getElementsByClassName('side-bc')[0].getElementsByTagName('a')
-				for (let i=0; i<li.length; i++) arr.categories.push({ "name": li[i].textContent, "url": li[i].getAttribute('href').replace(this.baseURL+'/', '').replace(slashReg, '') })
-			}
-
-			container = htmlDoc.getElementsByClassName('main')[0].children[0].children
-			if (container.length != 0) {
-				arr.content = []
-				hasPost = true
-				// Contents
-				for (let i = 0; i < container.length; i++) {
-					if (container[i].className != 'thumb') continue
-					save = container[i].children[0].children
-					save2 = save[0].children
-					gg = save[0].getAttribute('href')
-					bb = save2[2]
-					if (bb != undefined) bb = this.#getOverviewPages(bb.textContent)
-					else bb = null
-	
-					arr.content.push({
-						"id": this.#lastSlash(gg),
-						"title": save[1].textContent,
-						"thumb": this.#getThumb(save2[0].getAttribute('src')),
-						"pages": bb,
-						"url": gg
-					})
-				}
-
-				// Pagination
-				if (pagination == true) {
-					li = htmlDoc.getElementById('bottom-nav') || null
-					arr.pagination = []
-					if (li != null) {
-						li = li.querySelector('.navigation').children || null
-						for (let i = 0; i < li.length; i++) {
-							let value, pPage
-							if (li[i].textContent == "") {
-								if (i == li.length - 1) value = ">"
-								else value = "<"
-							} else value = li[i].textContent
-
-							if (li[i].tagName == 'SPAN') pPage = null
-							else {
-								pPage = this.#getPagnitionNumber(li[i].getAttribute('href'), [this.groupURL, name.replace(/ /g, '%20')])
-								if (Number.isNaN(pPage)) pPage = 1
-							}
-							
-							arr.pagination.push([value, pPage])
-						}
-					}
-				}
-			}
-
-			if (hasPost == false && category == false) arr = null
-			callback(null, arr)
+			callback(null, this.#parseList(html, category))
 		}).catch(err => {
 			if (err == 'TypeError: Failed to fetch') err = 'Connection Timeout, Check Internet Connection.'
 			callback(err, null)
@@ -584,7 +296,6 @@ class XlecxAPI {
 		name = name || null
 		if (name == null) throw "You can't Set name to Null."
 		const page = options.page || 1
-		const pagination = options.pagination || true
 		const category = options.category || false
 		const url = this.baseURL+this.artistURL+name+'/page/'+page+'/'
 		callback = callback || null
@@ -600,67 +311,7 @@ class XlecxAPI {
 			}
 			return response.text()
 		}).then(html => {
-			const parser = new DOMParser()
-			const arr = {}, slashReg = new RegExp('/', 'g'), htmlDoc = parser.parseFromString(html, 'text/html')
-			let gg = 0, bb = 0, li, hasPost = false, container, save, save2
-			
-			// Category
-			if (category == true) {
-				arr.categories = []
-				li = htmlDoc.getElementsByClassName('side-bc')[0].getElementsByTagName('a')
-				for (let i=0; i<li.length; i++) arr.categories.push({ "name": li[i].textContent, "url": li[i].getAttribute('href').replace(this.baseURL+'/', '').replace(slashReg, '') })
-			}
-
-			container = htmlDoc.getElementsByClassName('main')[0].children[0].children
-			if (container.length != 0) {
-				arr.content = []
-				hasPost = true
-				// Contents
-				for (let i = 0; i < container.length; i++) {
-					if (container[i].className != 'thumb') continue
-					save = container[i].children[0].children
-					save2 = save[0].children
-					gg = save[0].getAttribute('href')
-					bb = save2[2]
-					if (bb != undefined) bb = this.#getOverviewPages(bb.textContent)
-					else bb = null
-	
-					arr.content.push({
-						"id": this.#lastSlash(gg),
-						"title": save[1].textContent,
-						"thumb": this.#getThumb(save2[0].getAttribute('src')),
-						"pages": bb,
-						"url": gg
-					})
-				}
-
-				// Pagination
-				if (pagination == true) {
-					li = htmlDoc.getElementById('bottom-nav') || null
-					arr.pagination = []
-					if (li != null) {
-						li = li.querySelector('.navigation').children || null
-						for (let i = 0; i < li.length; i++) {
-							let value, pPage
-							if (li[i].textContent == "") {
-								if (i == li.length - 1) value = ">"
-								else value = "<"
-							} else value = li[i].textContent
-
-							if (li[i].tagName == 'SPAN') pPage = null
-							else {
-								pPage = this.#getPagnitionNumber(li[i].getAttribute('href'), [this.artistURL, name.replace(/ /g, '%20')])
-								if (Number.isNaN(pPage)) pPage = 1
-							}
-							
-							arr.pagination.push([value, pPage])
-						}
-					}
-				}
-			}
-
-			if (hasPost == false && category == false) arr = null
-			callback(null, arr)
+			callback(null, this.#parseList(html, category))
 		}).catch(err => {
 			if (err == 'TypeError: Failed to fetch') err = 'Connection Timeout, Check Internet Connection.'
 			callback(err, null)
@@ -671,7 +322,6 @@ class XlecxAPI {
 		name = name || null
 		if (name == null) throw "You can't Set name to Null."
 		const page = options.page || 1
-		const pagination = options.pagination || true
 		const category = options.category || false
 		const url = this.baseURL+this.parodyURL+name+'/page/'+page+'/'
 		callback = callback || null
@@ -687,67 +337,7 @@ class XlecxAPI {
 			}
 			return response.text()
 		}).then(html => {
-			const parser = new DOMParser()
-			const arr = {}, slashReg = new RegExp('/', 'g'), htmlDoc = parser.parseFromString(html, 'text/html')
-			let gg = 0, bb = 0, li, hasPost = false, container, save, save2
-			
-			// Category
-			if (category == true) {
-				arr.categories = []
-				li = htmlDoc.getElementsByClassName('side-bc')[0].getElementsByTagName('a')
-				for (let i=0; i<li.length; i++) arr.categories.push({ "name": li[i].textContent, "url": li[i].getAttribute('href').replace(this.baseURL+'/', '').replace(slashReg, '') })
-			}
-
-			container = htmlDoc.getElementsByClassName('main')[0].children[0].children
-			if (container.length != 0) {
-				arr.content = []
-				hasPost = true
-				// Contents
-				for (let i = 0; i < container.length; i++) {
-					if (container[i].className != 'thumb') continue
-					save = container[i].children[0].children
-					save2 = save[0].children
-					gg = save[0].getAttribute('href')
-					bb = save2[2]
-					if (bb != undefined) bb = this.#getOverviewPages(bb.textContent)
-					else bb = null
-	
-					arr.content.push({
-						"id": this.#lastSlash(gg),
-						"title": save[1].textContent,
-						"thumb": this.#getThumb(save2[0].getAttribute('src')),
-						"pages": bb,
-						"url": gg
-					})
-				}
-
-				// Pagination
-				if (pagination == true) {
-					li = htmlDoc.getElementById('bottom-nav') || null
-					arr.pagination = []
-					if (li != null) {
-						li = li.querySelector('.navigation').children || null
-						for (let i = 0; i < li.length; i++) {
-							let value, pPage
-							if (li[i].textContent == "") {
-								if (i == li.length - 1) value = ">"
-								else value = "<"
-							} else value = li[i].textContent
-
-							if (li[i].tagName == 'SPAN') pPage = null
-							else {
-								pPage = this.#getPagnitionNumber(li[i].getAttribute('href'), [this.parodyURL, name.replace(/ /g, '%20')])
-								if (Number.isNaN(pPage)) pPage = 1
-							}
-							
-							arr.pagination.push([value, pPage])
-						}
-					}
-				}
-			}
-
-			if (hasPost == false && category == false) arr = null
-			callback(null, arr)
+			callback(null, this.#parseList(html, category))
 		}).catch(err => {
 			if (err == 'TypeError: Failed to fetch') err = 'Connection Timeout, Check Internet Connection.'
 			callback(err, null)
@@ -758,7 +348,6 @@ class XlecxAPI {
 		name = name || null
 		if (name == null) throw "You can't Set name to Null."
 		const page = options.page || 1
-		const pagination = options.pagination || true
 		const category = options.category || false
 		const url = this.baseURL+this.tagURL+name+'/page/'+page+'/'
 		callback = callback || null
@@ -774,67 +363,7 @@ class XlecxAPI {
 			}
 			return response.text()
 		}).then(html => {
-			const parser = new DOMParser()
-			const arr = {}, slashReg = new RegExp('/', 'g'), htmlDoc = parser.parseFromString(html, 'text/html')
-			let gg = 0, bb = 0, li, hasPost = false, container, save, save2
-			
-			// Category
-			if (category == true) {
-				arr.categories = []
-				li = htmlDoc.getElementsByClassName('side-bc')[0].getElementsByTagName('a')
-				for (let i=0; i<li.length; i++) arr.categories.push({ "name": li[i].textContent, "url": li[i].getAttribute('href').replace(this.baseURL+'/', '').replace(slashReg, '') })
-			}
-
-			container = htmlDoc.getElementsByClassName('main')[0].children[0].children
-			if (container.length != 0) {
-				arr.content = []
-				hasPost = true
-				// Contents
-				for (let i = 0; i < container.length; i++) {
-					if (container[i].className != 'thumb') continue
-					save = container[i].children[0].children
-					save2 = save[0].children
-					gg = save[0].getAttribute('href')
-					bb = save2[2]
-					if (bb != undefined) bb = this.#getOverviewPages(bb.textContent)
-					else bb = null
-	
-					arr.content.push({
-						"id": this.#lastSlash(gg),
-						"title": save[1].textContent,
-						"thumb": this.#getThumb(save2[0].getAttribute('src')),
-						"pages": bb,
-						"url": gg
-					})
-				}
-
-				// Pagination
-				if (pagination == true) {
-					li = htmlDoc.getElementById('bottom-nav') || null
-					arr.pagination = []
-					if (li != null) {
-						li = li.querySelector('.navigation').children || null
-						for (let i = 0; i < li.length; i++) {
-							let value, pPage
-							if (li[i].textContent == "") {
-								if (i == li.length - 1) value = ">"
-								else value = "<"
-							} else value = li[i].textContent
-
-							if (li[i].tagName == 'SPAN') pPage = null
-							else {
-								pPage = this.#getPagnitionNumber(li[i].getAttribute('href'), [this.tagURL, name.replace(/ /g, '%20')])
-								if (Number.isNaN(pPage)) pPage = 1
-							}
-							
-							arr.pagination.push([value, pPage])
-						}
-					}
-				}
-			}
-			
-			if (hasPost == false && category == false) arr = null
-			callback(null, arr)
+			callback(null, this.#parseList(html, category))
 		}).catch(err => {
 			if (err == 'TypeError: Failed to fetch') err = 'Connection Timeout, Check Internet Connection.'
 			callback(err, null)
@@ -845,7 +374,6 @@ class XlecxAPI {
 		text = text || null
 		if (text == null) throw "Text value can't Be Null."
 		const page = options.page || 1
-		const pagination = options.pagination || true
 		const category = options.category || false
 		callback = callback || null
 		const url = this.baseURL+this.searchURL
@@ -867,67 +395,7 @@ class XlecxAPI {
 			}
 			return response.text()
 		}).then(html => {
-			const parser = new DOMParser()
-			const arr = {}, slashReg = new RegExp('/', 'g'), htmlDoc = parser.parseFromString(html, 'text/html')
-			let gg = 0, bb = 0, li, hasPost = false, container, save, save2
-
-			// Category
-			if (category == true) {
-				arr.categories = []
-				li = htmlDoc.getElementsByClassName('side-bc')[0].getElementsByTagName('a')
-				for (let i=0; i<li.length; i++) arr.categories.push({ "name": li[i].textContent, "url": li[i].getAttribute('href').replace(this.baseURL+'/', '').replace(slashReg, '') })
-			}
-
-			container = htmlDoc.getElementsByClassName('main')[0].children[0].children
-			if (container.length > 1) {
-				arr.content = []
-				hasPost = true
-				// Content
-				for (let i = 1; i < container.length; i++) {
-					if (container[i].className != 'thumb') continue
-					save = container[i].children[0].children
-					save2 = save[0].children
-					gg = save[0].getAttribute('href')
-					bb = save2[2]
-					if (bb != undefined) bb = this.#getOverviewPages(bb.textContent)
-					else bb = null
-	
-					arr.content.push({
-						"id": this.#lastSlash(gg),
-						"title": save[1].textContent,
-						"thumb": this.#getThumb(save2[0].getAttribute('src')),
-						"pages": bb,
-						"url": gg
-					})
-				}
-
-				// Pagination
-				if (pagination == true) {
-					li = htmlDoc.getElementById('bottom-nav') || null
-					arr.pagination = []
-					if (li != null) {
-						li = li.querySelector('.navigation').children
-						for (let i = 0; i < li.length; i++) {
-							let value, pPage
-							if (li[i].textContent == "") {
-								if (i == li.length - 1) value = ">"
-								else value = "<"
-							} else value = li[i].textContent
-
-							if (li[i].tagName == 'SPAN') pPage = null
-							else {
-								pPage = this.#getPagnitionNumber(li[i].getAttribute('onclick'), ['javascript:list_submit(','); return(false)'])
-								if (Number.isNaN(pPage)) pPage = 1
-							}
-							
-							arr.pagination.push([value, pPage])
-						}
-					}
-				}
-			}
-
-			if (hasPost == false && category == false) arr = null
-			callback(null, arr)
+			callback(null, this.#parseList(html, category))
 		}).catch(err => {
 			if (err == 'TypeError: Failed to fetch') err = 'Connection Timeout, Check Internet Connection.'
 			callback(err, null)

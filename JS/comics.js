@@ -75,7 +75,7 @@ function openComicCharacters(comicId) {
 			const info = doc.h || null
 			if (info == null) return
 			html = 'Characters: '
-			for (let i = 0; i < info.length; i++) html += `<div onclick="PageManager.SetInfo('${charactersDB[info[i]].replace(/'/g, "\\'").replace(/"/g, '\\"')}',4)">${charactersDB[info[i]]}</div>`
+			for (let i = 0; i < info.length; i++) html += `<div onclick="PageManager.SetInfo(${esc(jsText(charactersDB[info[i]]))},4)">${esc(charactersDB[info[i]])}</div>`
 		}
 		comicCharactersContainer.innerHTML = html
 	})
@@ -89,7 +89,7 @@ function openComicLanguages(comicId) {
 			const info = doc.l || null
 			if (info == null) return
 			html = 'Languages: '
-			for (let i = 0; i < info.length; i++) html += `<div onclick="PageManager.SetInfo('${languagesDB[info[i]].replace(/'/g, "\\'").replace(/"/g, '\\"')}',5)">${languagesDB[info[i]]}</div>`
+			for (let i = 0; i < info.length; i++) html += `<div onclick="PageManager.SetInfo(${esc(jsText(languagesDB[info[i]]))},5)">${esc(languagesDB[info[i]])}</div>`
 		}
 		comicLanguagesContainer.innerHTML = html
 	})
@@ -103,7 +103,7 @@ function openComicCategories(comicId) {
 			const info = doc.e || null
 			if (info == null) return
 			html = 'Categories: '
-			for (let i = 0; i < info.length; i++) html += `<div onclick="PageManager.SetInfo('${categoriesDB[info[i]].replace(/'/g, "\\'").replace(/"/g, '\\"')}',6)">${categoriesDB[info[i]]}</div>`
+			for (let i = 0; i < info.length; i++) html += `<div onclick="PageManager.SetInfo(${esc(jsText(categoriesDB[info[i]]))},6)">${esc(categoriesDB[info[i]])}</div>`
 		}
 		comicCategoriesContainer.innerHTML = html
 	})
@@ -117,7 +117,7 @@ function openComicGroups(comicId) {
 			const info = doc.g || null
 			if (info == null) return
 			html = 'Groups: '
-			for (let i = 0; i < info.length; i++) html += `<div onclick="PageManager.SetInfo('${groupsDB[info[i]].replace(/'/g, "\\'").replace(/"/g, '\\"')}',0)">${groupsDB[info[i]]}</div>`
+			for (let i = 0; i < info.length; i++) html += `<div onclick="PageManager.SetInfo(${esc(jsText(groupsDB[info[i]]))},0)">${esc(groupsDB[info[i]])}</div>`
 		}
 		comicGroupsContainer.innerHTML = html
 	})
@@ -131,7 +131,7 @@ function openComicArtists(comicId) {
 			const info = doc.a || null
 			if (info == null) return
 			html = 'Artists: '
-			for (let i = 0; i < info.length; i++) html += `<div onclick="PageManager.SetInfo('${artistsDB[info[i]].replace(/'/g, "\\'").replace(/"/g, '\\"')}',1)">${artistsDB[info[i]]}</div>`
+			for (let i = 0; i < info.length; i++) html += `<div onclick="PageManager.SetInfo(${esc(jsText(artistsDB[info[i]]))},1)">${esc(artistsDB[info[i]])}</div>`
 		}
 		comicArtistsContainer.innerHTML = html
 	})
@@ -145,7 +145,7 @@ function openComicParodies(comicId) {
 			const info = doc.d || null
 			if (info == null) return
 			html = 'Parody: '
-			for (let i = 0; i < info.length; i++) html += `<div onclick="PageManager.SetInfo('${parodiesDB[info[i]].replace(/'/g, "\\'").replace(/"/g, '\\"')}',2)">${parodiesDB[info[i]]}</div>`
+			for (let i = 0; i < info.length; i++) html += `<div onclick="PageManager.SetInfo(${esc(jsText(parodiesDB[info[i]]))},2)">${esc(parodiesDB[info[i]])}</div>`
 		}
 		comicParodyContainer.innerHTML = html
 	})
@@ -159,7 +159,7 @@ function openComicTags(comicId) {
 			const info = doc.t || null
 			if (info == null) return
 			html = 'Tags: '
-			for (let i = 0; i < info.length; i++) html += `<div onclick="PageManager.SetInfo('${tagsDB[info[i]].replace(/'/g, "\\'").replace(/"/g, '\\"')}',3)">${tagsDB[info[i]]}</div>`
+			for (let i = 0; i < info.length; i++) html += `<div onclick="PageManager.SetInfo(${esc(jsText(tagsDB[info[i]]))},3)">${esc(tagsDB[info[i]])}</div>`
 		}
 		comicTagsContainer.innerHTML = html
 	})
@@ -230,7 +230,7 @@ function openComic(id) {
 						src = 'Image/no-img-300x300.png'
 						save = `onclick="SliderManager.Open(${i})"`
 					} else save = `onmousedown="OnComicPanelImageClick(${i}, ${id})"`
-					html += `<img data-src="${src}" ${save} loading="lazy">`
+					html += `<img data-src="${esc(src)}" ${save} loading="lazy">`
 					slider_overview.push(src)
 				} else {
 					formatIndex++
@@ -251,7 +251,7 @@ function openComic(id) {
 						src = 'Image/no-img-300x300.png'
 						save = `onclick="SliderManager.Open(${i})"`
 					} else save = `onmousedown="OnComicPanelImageClick(${i}, ${id})"`
-					html += `<img data-src="${src}" ${save} loading="lazy">`
+					html += `<img data-src="${esc(src)}" ${save} loading="lazy">`
 					slider_overview.push(src)
 				}
 			}
@@ -268,43 +268,43 @@ function openComic(id) {
 			// Load Infos
 			if (doc.g != null) {
 				html = 'Groups: '
-				for (let i = 0; i < doc.g.length; i++) html += `<div onclick="PageManager.SetInfo('${groupsDB[doc.g[i]].replace(/'/g, "\\'").replace(/"/g, '\\"')}',0)">${groupsDB[doc.g[i]]}</div>`
+				for (let i = 0; i < doc.g.length; i++) html += `<div onclick="PageManager.SetInfo(${esc(jsText(groupsDB[doc.g[i]]))},0)">${esc(groupsDB[doc.g[i]])}</div>`
 				comicGroupsContainer.innerHTML = html
 			}
 
 			if (doc.a != null) {
 				html = 'Artists: '
-				for (let i = 0; i < doc.a.length; i++) html += `<div onclick="PageManager.SetInfo('${artistsDB[doc.a[i]].replace(/'/g, "\\'").replace(/"/g, '\\"')}',1)">${artistsDB[doc.a[i]]}</div>`
+				for (let i = 0; i < doc.a.length; i++) html += `<div onclick="PageManager.SetInfo(${esc(jsText(artistsDB[doc.a[i]]))},1)">${esc(artistsDB[doc.a[i]])}</div>`
 				comicArtistsContainer.innerHTML = html
 			}
 
 			if (doc.d != null) {
 				html = 'Parody: '
-				for (let i = 0; i < doc.d.length; i++) html += `<div onclick="PageManager.SetInfo('${parodiesDB[doc.d[i]].replace(/'/g, "\\'").replace(/"/g, '\\"')}',2)">${parodiesDB[doc.d[i]]}</div>`
+				for (let i = 0; i < doc.d.length; i++) html += `<div onclick="PageManager.SetInfo(${esc(jsText(parodiesDB[doc.d[i]]))},2)">${esc(parodiesDB[doc.d[i]])}</div>`
 				comicParodyContainer.innerHTML = html
 			}
 
 			if (doc.h != null) {
 				html = 'Characters: '
-				for (let i = 0; i < doc.h.length; i++) html += `<div onclick="PageManager.SetInfo('${charactersDB[doc.h[i]].replace(/'/g, "\\'").replace(/"/g, '\\"')}',4)">${charactersDB[doc.h[i]]}</div>`
+				for (let i = 0; i < doc.h.length; i++) html += `<div onclick="PageManager.SetInfo(${esc(jsText(charactersDB[doc.h[i]]))},4)">${esc(charactersDB[doc.h[i]])}</div>`
 				comicCharactersContainer.innerHTML = html
 			}
 
 			if (doc.l != null) {
 				html = 'Languages: '
-				for (let i = 0; i < doc.l.length; i++) html += `<div onclick="PageManager.SetInfo('${languagesDB[doc.l[i]].replace(/'/g, "\\'").replace(/"/g, '\\"')}',5)">${languagesDB[doc.l[i]]}</div>`
+				for (let i = 0; i < doc.l.length; i++) html += `<div onclick="PageManager.SetInfo(${esc(jsText(languagesDB[doc.l[i]]))},5)">${esc(languagesDB[doc.l[i]])}</div>`
 				comicLanguagesContainer.innerHTML = html
 			}
 
 			if (doc.e != null) {
 				html = 'Categories: '
-				for (let i = 0; i < doc.e.length; i++) html += `<div onclick="PageManager.SetInfo('${categoriesDB[doc.e[i]].replace(/'/g, "\\'").replace(/"/g, '\\"')}',6)">${categoriesDB[doc.e[i]]}</div>`
+				for (let i = 0; i < doc.e.length; i++) html += `<div onclick="PageManager.SetInfo(${esc(jsText(categoriesDB[doc.e[i]]))},6)">${esc(categoriesDB[doc.e[i]])}</div>`
 				comicCategoriesContainer.innerHTML = html
 			}
 
 			if (doc.t != null) {
 				html = 'Tags: '
-				for (let i = 0; i < doc.t.length; i++) html += `<div onclick="PageManager.SetInfo('${tagsDB[doc.t[i]].replace(/'/g, "\\'").replace(/"/g, '\\"')}',3)">${tagsDB[doc.t[i]]}</div>`
+				for (let i = 0; i < doc.t.length; i++) html += `<div onclick="PageManager.SetInfo(${esc(jsText(tagsDB[doc.t[i]]))},3)">${esc(tagsDB[doc.t[i]])}</div>`
 				comicTagsContainer.innerHTML = html
 			}
 
@@ -578,7 +578,7 @@ function RepairAllComicLoop() {
 
 	procressPanel.forward(repair_all_list.length+' Repairing: '+repair_all_list[0][0])
 
-	if (typeof repair_all_list[0][2] == 'string') eval(sites[repair_all_list[0][1]].repairAll.replace('{id}', `'${repair_all_list[0][2]}'`).replace('{comic_id}', repair_all_list[0][3]))
+	if (typeof repair_all_list[0][2] == 'string') eval(sites[repair_all_list[0][1]].repairAll.replace('{id}', () => jsText(repair_all_list[0][2])).replace('{comic_id}', repair_all_list[0][3]))
 	else eval(sites[repair_all_list[0][1]].repairAll.replace('{id}', repair_all_list[0][2]).replace('{comic_id}', repair_all_list[0][3]))
 }
 
@@ -592,7 +592,7 @@ function repairComicInfo(whitch) {
 		if (doc.p == undefined) return
 		if (doc.s == undefined) return
 
-		if (typeof doc.p == 'string') eval(sites[doc.s].repair.replace('{id}', `'${doc.p}'`).replace('{whitch}', whitch))
+		if (typeof doc.p == 'string') eval(sites[doc.s].repair.replace('{id}', () => jsText(doc.p)).replace('{whitch}', whitch))
 		else eval(sites[doc.s].repair.replace('{id}', doc.p).replace('{whitch}', whitch))
 	})
 }
@@ -600,7 +600,7 @@ function repairComicInfo(whitch) {
 function repairComicImages(repair_list) {
 	if (window.navigator.onLine == false) { PopAlert('You are not Connected To Internet.', 'danger') }
 	if (typeof(repair_list) == 'object' && repair_list.length != 0) need_repair = repair_list
-	eval(sites[off_site].repair.replace('{id}', `'${off_id}'`).replace('{whitch}', 5))
+	eval(sites[off_site].repair.replace('{id}', () => jsText(off_id)).replace('{whitch}', 5))
 }
 
 // Export Comic
@@ -657,7 +657,7 @@ function exportComicCheckExist(filepath, filelist) {
 			[
 				"Yes",
 				"btn btn-danger m-2",
-				`exportComic('${filepath.replace(/'/g, "\\'").replace(/\\/g, '/')}',save_value);this.parentElement.parentElement.remove()`
+				esc(`exportComic(${jsText(filepath)},save_value);this.parentElement.parentElement.remove()`)
 			],
 			[
 				"No",

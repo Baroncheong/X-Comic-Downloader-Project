@@ -377,22 +377,40 @@ class Download {
 	}
 
 	Start() {
+		let failed = false, received = 0, size = NaN
+		const fail = (err, noFile = false) => {
+			if (failed) return
+			failed = true
+			this.#stream.abort()
+			// Delete after the file is closed, otherwise an empty image can stay on disk
+			const clean = () => {
+				try { fs.unlinkSync(this.#savepath) } catch(e) {}
+				if (this.#onerror != null) this.#onerror(err)
+			}
+			// A file that could not be opened never sends close
+			if (noFile || this.#file.closed) { clean(); return }
+			this.#file.once('close', clean)
+			this.#file.destroy()
+		}
 		this.#file = fs.createWriteStream(this.#savepath)
+		this.#file.on('error', err => fail(err, true))
 		this.#stream = request(this.#url, { followRedirect:true, followAllRedirects:true })
 		this.#stream.pipe(this.#file)
-		this.#stream.on('error', err => {
-			this.#file.close()
-			try { fs.unlinkSync(this.#savepath) } catch(e) {}
-			if (this.#onerror != null) this.#onerror(err)
-		})
+		this.#stream.on('error', fail)
 		this.#stream.on('response', resp => {
+			if (resp.statusCode != 200) { fail('Error::Code::'+resp.statusCode); return }
+			size = parseInt(resp.headers['content-length'])
 			if (this.#onresponse != null) this.#onresponse(resp)
 		})
 		this.#stream.on('complete', () => {
-			this.#file.close()
-			if (this.#oncomplete != null) this.#oncomplete(this.#savepath)
+			if (failed) return
+			if (received < size) { fail('Connection Lost.'); return }
+			// Writing can still fail here (disk full), so only report success once the file is closed
+			this.#file.close(() => { if (!failed && this.#oncomplete != null) this.#oncomplete(this.#savepath) })
 		})
 		this.#stream.on('data', data => {
+			if (failed) return
+			received += data.length
 			if (this.#ondata != null) this.#ondata(data.length)
 		})
 	}
@@ -406,6 +424,8 @@ class Download {
 	}
 
 	Stop() {
+		this.#oncomplete = null
+		this.#onerror = null
 		this.#stream.destroy()
 		this.#file.close()
 		try {
@@ -476,6 +496,7 @@ class DownloadManager {
 		this.#info[num].dlList = list
 		this.#info[num].dls = []
 		this.#info[num].dlIndex = 0
+		this.#info[num].failed = 0
 		this.#info[num].max = list.length
 		this.#info[num].totalSize = 0
 		this.#info[num].dlSize = 0
@@ -488,10 +509,10 @@ class DownloadManager {
 		const container = document.createElement('div')
 		const site = sites[this.#info[num].site]
 
-		container.innerHTML = `<div><img src="${thumb}" loading="lazy"><img src="Image/sites/${site.name}-30x30.jpg" title="${site.url}"></div>`
+		container.innerHTML = `<div><img src="${esc(thumb)}" loading="lazy"><img src="Image/sites/${site.name}-30x30.jpg" title="${site.url}"></div>`
 		const second = document.createElement('div')
 		second.setAttribute('detail', '')
-		second.innerHTML = `<name title="${result.title.replace(/"/g, '')}">${result.title}</name><url title="Open in Browser" onclick="Downloader.OpenURL('${index}')">${url}</url>`
+		second.innerHTML = `<name title="${esc(result.title)}">${esc(result.title)}</name><url title="Open in Browser" onclick="Downloader.OpenURL('${index}')">${esc(url)}</url>`
 		const second_first = document.createElement('proc')
 		const second_first_first = document.createElement('div')
 		second_first_first.innerText = '0 / '+list.length
@@ -591,19 +612,13 @@ class DownloadManager {
 				try { fs.rmdirSync(SubFolder) } catch(err) {}
 				return
 			}
+			this.#info[num2].failed++
 			this.#info[num2].dlList.shift()
 			this.#info[num2].proc.style.width = Percent+'%'
 			this.#info[num2].text.innerText = this.#info[num2].dlIndex+' / '+this.#info[num2].max
 
 			if (this.#info[num2].dlList.length == 0) {
-				CreateComic(this.#info[num2].comicId, this.#info[num2].result, this.#info[num2].date, this.#info[num2].site, this.#info[num2].id, this.#info[num2].max, this.#info[num2].formatList)
-				if (!setting.rdls) this.MakeDownloaded(this.#info[num2])
-				this.#info[num2].container.remove()
-				this.#indexs.splice(num2,1)
-				this.#info.splice(num2,1)
-				const sortnum2 = this.#sort.indexOf(index)
-				if (sortnum2 > -1) this.#sort.splice(sortnum2,1)
-				this.HasDownload()
+				this.#Finish(index, SubFolder)
 			} else {
 				this.#info[num2].totalSize = 0
 				this.#info[num2].dlSize = 0
@@ -624,14 +639,7 @@ class DownloadManager {
 			this.#info[num2].text.innerText = this.#info[num2].dlIndex+' / '+this.#info[num2].max
 
 			if (this.#info[num2].dlList.length == 0) {
-				CreateComic(this.#info[num2].comicId, this.#info[num2].result, this.#info[num2].date, this.#info[num2].site, this.#info[num2].id, this.#info[num2].max, this.#info[num2].formatList)
-				if (!setting.rdls) this.MakeDownloaded(this.#info[num2])
-				this.#info[num2].container.remove()
-				this.#indexs.splice(num2,1)
-				this.#info.splice(num2,1)
-				const sortnum2 = this.#sort.indexOf(index)
-				if (sortnum2 > -1) this.#sort.splice(sortnum2,1)
-				this.HasDownload()
+				this.#Finish(index, SubFolder)
 			} else {
 				this.#info[num2].totalSize = 0
 				this.#info[num2].dlSize = 0
@@ -653,6 +661,26 @@ class DownloadManager {
 		})
 
 		this.#info[num].dl.Start()
+	}
+
+	#Finish(index, SubFolder) {
+		const num = this.#indexs.indexOf(index), info = this.#info[num]
+		if (info.failed == info.max) {
+			info.container.remove()
+			try { fs.rmdirSync(SubFolder) } catch(err) {}
+			this.StopFromStarting(index)
+			PopAlert(`Download Failed, None of the Images Could be Downloaded. '${info.result.title}'`, 'danger')
+			return
+		}
+		CreateComic(info.comicId, info.result, info.date, info.site, info.id, info.max, info.formatList)
+		if (!setting.rdls) this.MakeDownloaded(info)
+		info.container.remove()
+		if (info.failed > 0) PopAlert(`${info.failed} of ${info.max} Images Failed, Open the Comic and Use Repair Images. '${info.result.title}'`, 'danger')
+		this.#indexs.splice(num,1)
+		this.#info.splice(num,1)
+		const sortnum = this.#sort.indexOf(index)
+		if (sortnum > -1) this.#sort.splice(sortnum,1)
+		this.HasDownload()
 	}
 
 	MakeFormatList(num, list = null) {
@@ -943,7 +971,7 @@ class OfflinePageManager {
 			for (let i = 0, l = this.#infosIds.length; i < l; i++) document.getElementById(this.#infosIds[i]).innerHTML = null
 		}
 		this.addInfo = false
-		const result = eval(`${this.#infoSearchs[index]}.indexOf('${name.replace(/'/g, "\\'")}')`)
+		const result = eval(this.#infoSearchs[index]).indexOf(name)
 		if (result < 0) { error('Info not Found! Maybe this is Bug! Please Report it with info name.'); return }
 		if (this.infos[index].indexOf(result) < 0) {
 			this.infos[index].push(result)
@@ -957,7 +985,7 @@ class OfflinePageManager {
 		document.getElementById('offline-search-form-input').value = null
 		closeInfoPanel()
 		closeComicPanel()
-		this.#title = this.#infoNames[index]+' > <span class="nhentai-glow">'+this.name+'</span> > Page '
+		this.#title = this.#infoNames[index]+' > <span class="nhentai-glow">'+esc(this.name)+'</span> > Page '
 		this.LoadInfo(1)
 	}
 
@@ -970,7 +998,7 @@ class OfflinePageManager {
 		if (this.name != null) {
 			this.search = null
 			document.getElementById('offline-search-form-input').value = null
-			this.#title = this.#infoNames[index]+' > <span class="nhentai-glow">'+this.name+'</span> > Page '
+			this.#title = this.#infoNames[index]+' > <span class="nhentai-glow">'+esc(this.name)+'</span> > Page '
 			this.LoadInfo(1)
 		} else this.Home()
 	}
@@ -1128,7 +1156,7 @@ class OfflinePageManager {
 				limit = this.#MaxAndMin(newList.length, page)
 			}
 			this.maxPage = limit[2]
-			this.#title = 'Collections > <span class="nhentai-glow">'+collectionsDB[index][0]+'</span> > Page '
+			this.#title = 'Collections > <span class="nhentai-glow">'+esc(collectionsDB[index][0])+'</span> > Page '
 			
 			const list = []
 			for (let i = limit[0]; i < limit[1]; i++) list.push([newList[i]._id, newList[i].n, newList[i].i, newList[i].o, newList[i].c])
@@ -1148,14 +1176,14 @@ class OfflinePageManager {
 				let image = `${dirUL}/thumbs/${list[i][2]}.jpg`, thumb = true, optimize = true , unoptimize = ''
 				if (!fs.existsSync(image)) { image = 'Image/no-img-300x300.png'; thumb = false }
 				if (typeof list[i][3] != 'number') { unoptimize = ' unoptimize'; optimize = false }
-				html += `<div class="comic" onmousedown="onComicClicked(${list[i][0]}, ${thumb}, ${optimize})"${unoptimize}><img src="${image}?${time}"><span>${list[i][4]}</span><p>${list[i][1]}</p></div>`
+				html += `<div class="comic" onmousedown="onComicClicked(${list[i][0]}, ${thumb}, ${optimize})"${unoptimize}><img src="${image}?${time}"><span>${list[i][4]}</span><p>${esc(list[i][1])}</p></div>`
 			}
 		} else {
 			for (let i = 0; i < list.length; i++) {
 				let image = `${dirUL}/thumbs/${list[i][2]}.jpg`, thumb = true, optimize = true
 				if (!fs.existsSync(image)) { image = 'Image/no-img-300x300.png'; thumb = false }
 				if (typeof(list[i][3]) != 'number') optimize = false
-				html += `<div class="comic" onmousedown="onComicClicked(${list[i][0]}, ${thumb}, ${optimize})"><img src="${image}?${time}"><span>${list[i][4]}</span><p>${list[i][1]}</p></div>`
+				html += `<div class="comic" onmousedown="onComicClicked(${list[i][0]}, ${thumb}, ${optimize})"><img src="${image}?${time}"><span>${list[i][4]}</span><p>${esc(list[i][1])}</p></div>`
 			}
 		}
 		this.container.innerHTML = html
@@ -1390,7 +1418,7 @@ class Slider {
 
 	Set(list) {
 		let html = ''
-		for (let i = 0, l = list.length; i < l; i++) html += `<div i="${i}" onclick="SliderManager.Change(${i})"><img src="${list[i]}" loading="lazy"><p>${i+1}</p></div>`
+		for (let i = 0, l = list.length; i < l; i++) html += `<div i="${i}" onclick="SliderManager.Change(${i})"><img src="${esc(list[i])}" loading="lazy"><p>${i+1}</p></div>`
 		this.count = list.length
 		document.getElementById('c-s-m-pg').innerText = this.count
 		this.overviewcon.innerHTML = html

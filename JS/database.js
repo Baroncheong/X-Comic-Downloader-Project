@@ -14,7 +14,7 @@ function AddToHave(site, id) {
 	PopAlert('Comic Added To Have List.')
 }
 
-function RemoveFromHave(site, id, who = null) {
+function RemoveFromHave(site, id) {
 	const haveIndex = GetHave(site,id)
 	if (haveIndex != null) {
 		haveDBSite.splice(haveIndex, 1)
@@ -23,7 +23,6 @@ function RemoveFromHave(site, id, who = null) {
 	}
 	try { jsonfile.writeFileSync(dirDB+'/have.lowdb', {s:haveDBSite,i:haveDBId,c:haveDBComic}) } catch(err) { error('SavingHaveDB->'+err); console.log(err) }
 	
-	if (who != null) who.parentElement.innerHTML = `<button onclick="${id}">Download</button><button class="add-to-have" onclick="AddToHave(${site}, '${id}')">Add To Have</button>`
 	changeButtonsToDownloaded(id, site, true, true)
 	PopAlert('Comic Removed From Have List.')
 }

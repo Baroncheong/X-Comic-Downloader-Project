@@ -8,7 +8,7 @@ function nhentaiMakeMenu(tabId) {
 function nhentaiMakeErr(tabId,err) {
 	tabs[tabId].rename(err)
 	tabs[tabId].icon.style.display = 'none'
-	tabs[tabId].page.innerHTML = '<div class="nhentai-container">'+nhentaiMakeMenu(tabId)+'<div class="nhentai-error">'+err+'</div></div>'
+	tabs[tabId].page.innerHTML = '<div class="nhentai-container">'+nhentaiMakeMenu(tabId)+'<div class="nhentai-error">'+esc(err)+'</div></div>'
 	console.error(err)
 }
 
@@ -79,13 +79,13 @@ function nhentaiChangePage(page = 1, makeNewPage = false, updateTabIndex = true)
 			html += '<div class="nhentai-postrow"><div>Popular</div><div>'
 			if (setting.lazy_loading) {
 				for (let i = 0; i < result.popular.length; i++) {
-					if (Downloader.IsDownloading(1, result.popular[i].id)) html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.popular[i].id)},this)" cid="${result.popular[i].id}" h="0"><img src="${result.popular[i].thumb}" loading="lazy"><div ${result.popular[i].lang}>${result.popular[i].title}</div><cid><img class="spin" src="Image/dual-ring-success-${wt_fps}.gif"></cid></div>`
-					else html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.popular[i].id)},this)" cid="${result.popular[i].id}" h="0"><img src="${result.popular[i].thumb}" loading="lazy"><div ${result.popular[i].lang}>${result.popular[i].title}</div><button onclick="nhentaiDownloader(this.parentElement.getAttribute('cid'))">Download</button></div>`
+					if (Downloader.IsDownloading(1, result.popular[i].id)) html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.popular[i].id)},this)" cid="${result.popular[i].id}" h="0"><img src="${esc(result.popular[i].thumb)}" loading="lazy"><div ${result.popular[i].lang}>${esc(result.popular[i].title)}</div><cid><img class="spin" src="Image/dual-ring-success-${wt_fps}.gif"></cid></div>`
+					else html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.popular[i].id)},this)" cid="${result.popular[i].id}" h="0"><img src="${esc(result.popular[i].thumb)}" loading="lazy"><div ${result.popular[i].lang}>${esc(result.popular[i].title)}</div><button onclick="nhentaiDownloader(this.parentElement.getAttribute('cid'))">Download</button></div>`
 				}
 			} else {
 				for (let i = 0; i < result.popular.length; i++) {
-					if (Downloader.IsDownloading(1, result.popular[i].id)) html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.popular[i].id)},this)" cid="${result.popular[i].id}" h="0"><img src="${result.popular[i].thumb}"><div ${result.popular[i].lang}>${result.popular[i].title}</div><cid><img class="spin" src="Image/dual-ring-success-${wt_fps}.gif"></cid></div>`
-					else html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.popular[i].id)},this)" cid="${result.popular[i].id}" h="0"><img src="${result.popular[i].thumb}"><div ${result.popular[i].lang}>${result.popular[i].title}</div><button onclick="nhentaiDownloader(this.parentElement.getAttribute('cid'))">Download</button></div>`
+					if (Downloader.IsDownloading(1, result.popular[i].id)) html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.popular[i].id)},this)" cid="${result.popular[i].id}" h="0"><img src="${esc(result.popular[i].thumb)}"><div ${result.popular[i].lang}>${esc(result.popular[i].title)}</div><cid><img class="spin" src="Image/dual-ring-success-${wt_fps}.gif"></cid></div>`
+					else html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.popular[i].id)},this)" cid="${result.popular[i].id}" h="0"><img src="${esc(result.popular[i].thumb)}"><div ${result.popular[i].lang}>${esc(result.popular[i].title)}</div><button onclick="nhentaiDownloader(this.parentElement.getAttribute('cid'))">Download</button></div>`
 				}
 			}
 			html += '</div></div>'
@@ -95,13 +95,13 @@ function nhentaiChangePage(page = 1, makeNewPage = false, updateTabIndex = true)
 		html += `<div class="nhentai-postrow"><div>Content Page ${page}</div><div>`
 		if (setting.lazy_loading) {
 			for (let i = 0; i < result.content.length; i++) {
-				if (Downloader.IsDownloading(1, result.content[i].id)) html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.content[i].id)},this)" cid="${result.content[i].id}" h="0"><img src="${result.content[i].thumb}" loading="lazy"><div ${result.content[i].lang}>${result.content[i].title}</div><cid><img class="spin" src="Image/dual-ring-success-${wt_fps}.gif"></cid></div>`
-				else html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.content[i].id)},this)" cid="${result.content[i].id}" h="0"><img src="${result.content[i].thumb}" loading="lazy"><div ${result.content[i].lang}>${result.content[i].title}</div><button onclick="nhentaiDownloader(this.parentElement.getAttribute('cid'))">Download</button></div>`
+				if (Downloader.IsDownloading(1, result.content[i].id)) html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.content[i].id)},this)" cid="${result.content[i].id}" h="0"><img src="${esc(result.content[i].thumb)}" loading="lazy"><div ${result.content[i].lang}>${esc(result.content[i].title)}</div><cid><img class="spin" src="Image/dual-ring-success-${wt_fps}.gif"></cid></div>`
+				else html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.content[i].id)},this)" cid="${result.content[i].id}" h="0"><img src="${esc(result.content[i].thumb)}" loading="lazy"><div ${result.content[i].lang}>${esc(result.content[i].title)}</div><button onclick="nhentaiDownloader(this.parentElement.getAttribute('cid'))">Download</button></div>`
 			}
 		} else {
 			for (let i = 0; i < result.content.length; i++) {
-				if (Downloader.IsDownloading(1, result.content[i].id)) html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.content[i].id)},this)" cid="${result.content[i].id}" h="0"><img src="${result.content[i].thumb}"><div ${result.content[i].lang}>${result.content[i].title}</div><cid><img class="spin" src="Image/dual-ring-success-${wt_fps}.gif"></cid></div>`
-				else html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.content[i].id)},this)" cid="${result.content[i].id}" h="0"><img src="${result.content[i].thumb}"><div ${result.content[i].lang}>${result.content[i].title}</div><button onclick="nhentaiDownloader(this.parentElement.getAttribute('cid'))">Download</button></div>`
+				if (Downloader.IsDownloading(1, result.content[i].id)) html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.content[i].id)},this)" cid="${result.content[i].id}" h="0"><img src="${esc(result.content[i].thumb)}"><div ${result.content[i].lang}>${esc(result.content[i].title)}</div><cid><img class="spin" src="Image/dual-ring-success-${wt_fps}.gif"></cid></div>`
+				else html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.content[i].id)},this)" cid="${result.content[i].id}" h="0"><img src="${esc(result.content[i].thumb)}"><div ${result.content[i].lang}>${esc(result.content[i].title)}</div><button onclick="nhentaiDownloader(this.parentElement.getAttribute('cid'))">Download</button></div>`
 			}
 		}
 		html += '</div></div>'
@@ -111,8 +111,8 @@ function nhentaiChangePage(page = 1, makeNewPage = false, updateTabIndex = true)
 		if (result.pagination != null && result.pagination.length != 0) {
 			html += '<div class="nhentai-pagination">'
 			for (let i = 0; i < result.pagination.length; i++) {
-				if (result.pagination[i][1] != null) html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(6,result.pagination[i][1])})">${result.pagination[i][0]}</div>`
-				else html += `<div disabled>${result.pagination[i][0]}</div>`
+				if (result.pagination[i][1] != null) html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(6,result.pagination[i][1])})">${esc(result.pagination[i][0])}</div>`
+				else html += `<div disabled>${esc(result.pagination[i][0])}</div>`
 			}
 			html += '</div>'
 		}
@@ -183,13 +183,13 @@ function nhentaiOpenPost(id, makeNewTab, updateTabIndex) {
 		else html += `<div class="browser-comic-have" sssite="1" ccid="${id}"><button onclick="nhentaiDownloader(${id})">Download</button><button class="add-to-have" onclick="AddToHave(1, ${id})">Add To Have</button></div>`
 
 		// Info
-		html += `<div class="nhentai-comic-info"><div><img src="${result.cover}" loading="lazy"></div><div><div class="nhentai-comic-title">${result.name}</div><div class="nhentai-comic-subtitle">${result.title}</div>`
+		html += `<div class="nhentai-comic-info"><div><img src="${esc(result.cover)}" loading="lazy"></div><div><div class="nhentai-comic-title">${esc(result.name)}</div><div class="nhentai-comic-subtitle">${esc(result.title)}</div>`
 	
 		// Parodies 0
 		if (result.parodies != undefined && result.parodies.length != 0) {
 			html += '<div class="nhentai-info-row">Parodies: '
 			for (let i = 0; i < result.parodies.length; i++) {
-				html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(1,[result.parodies[i].url,1,0])})"><span>${result.parodies[i].name}</span><span>${result.parodies[i].count}</span></div>`
+				html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(1,[result.parodies[i].url,1,0])})"><span>${esc(result.parodies[i].name)}</span><span>${esc(result.parodies[i].count)}</span></div>`
 			}
 			html += '</div>'
 		}
@@ -198,7 +198,7 @@ function nhentaiOpenPost(id, makeNewTab, updateTabIndex) {
 		if (result.characters != undefined && result.characters.length != 0) {
 			html += '<div class="nhentai-info-row">Characters: '
 			for (let i = 0; i < result.characters.length; i++) {
-				html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(1,[result.characters[i].url,1,1])})"><span>${result.characters[i].name}</span><span>${result.characters[i].count}</span></div>`
+				html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(1,[result.characters[i].url,1,1])})"><span>${esc(result.characters[i].name)}</span><span>${esc(result.characters[i].count)}</span></div>`
 			}
 			html += '</div>'
 		}
@@ -207,7 +207,7 @@ function nhentaiOpenPost(id, makeNewTab, updateTabIndex) {
 		if (result.tags != undefined && result.tags.length != 0) {
 			html += '<div class="nhentai-info-row">Tags: '
 			for (let i = 0; i < result.tags.length; i++) {
-				html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(1,[result.tags[i].url,1,2])})"><span>${result.tags[i].name}</span><span>${result.tags[i].count}</span></div>`
+				html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(1,[result.tags[i].url,1,2])})"><span>${esc(result.tags[i].name)}</span><span>${esc(result.tags[i].count)}</span></div>`
 			}
 			html += '</div>'
 		}
@@ -216,7 +216,7 @@ function nhentaiOpenPost(id, makeNewTab, updateTabIndex) {
 		if (result.artists != undefined && result.artists.length != 0) {
 			html += '<div class="nhentai-info-row">Artists: '
 			for (let i = 0; i < result.artists.length; i++) {
-				html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(1,[result.artists[i].url,1,3])})"><span>${result.artists[i].name}</span><span>${result.artists[i].count}</span></div>`
+				html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(1,[result.artists[i].url,1,3])})"><span>${esc(result.artists[i].name)}</span><span>${esc(result.artists[i].count)}</span></div>`
 			}
 			html += '</div>'
 		}
@@ -225,7 +225,7 @@ function nhentaiOpenPost(id, makeNewTab, updateTabIndex) {
 		if (result.groups != undefined && result.groups.length != 0) {
 			html += '<div class="nhentai-info-row">Groups: '
 			for (let i = 0; i < result.groups.length; i++) {
-				html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(1,[result.groups[i].url,1,4])})"><span>${result.groups[i].name}</span><span>${result.groups[i].count}</span></div>`
+				html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(1,[result.groups[i].url,1,4])})"><span>${esc(result.groups[i].name)}</span><span>${esc(result.groups[i].count)}</span></div>`
 			}
 			html += '</div>'
 		}
@@ -234,7 +234,7 @@ function nhentaiOpenPost(id, makeNewTab, updateTabIndex) {
 		if (result.languages != undefined && result.languages.length != 0) {
 			html += '<div class="nhentai-info-row">Languages: '
 			for (let i = 0; i < result.languages.length; i++) {
-				html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(1,[result.languages[i].url,1,5])})"><span>${result.languages[i].name}</span><span>${result.languages[i].count}</span></div>`
+				html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(1,[result.languages[i].url,1,5])})"><span>${esc(result.languages[i].name)}</span><span>${esc(result.languages[i].count)}</span></div>`
 			}
 			html += '</div>'
 		}
@@ -243,7 +243,7 @@ function nhentaiOpenPost(id, makeNewTab, updateTabIndex) {
 		if (result.categories != undefined && result.categories.length != 0) {
 			html += '<div class="nhentai-info-row">Categories: '
 			for (let i = 0; i < result.categories.length; i++) {
-				html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(1,[result.categories[i].url,1,6])})"><span>${result.categories[i].name}</span><span>${result.categories[i].count}</span></div>`
+				html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(1,[result.categories[i].url,1,6])})"><span>${esc(result.categories[i].name)}</span><span>${esc(result.categories[i].count)}</span></div>`
 			}
 			html += '</div>'
 		}
@@ -255,7 +255,7 @@ function nhentaiOpenPost(id, makeNewTab, updateTabIndex) {
 
 		// Upload Date
 		if (result.date != undefined) {
-			html += `<div class="nhentai-info-row">Uploaded: <time class="nobold" datetime="${result.date.dataTime}">${result.date.year}-${result.date.month}-${result.date.day} ${result.date.hours}:${result.date.minutes}:${result.date.secends}</time></div>`
+			html += `<div class="nhentai-info-row">Uploaded: <time class="nobold" datetime="${esc(result.date.dataTime)}">${result.date.year}-${result.date.month}-${result.date.day} ${result.date.hours}:${result.date.minutes}:${result.date.secends}</time></div>`
 		}
 		html += '</div></div>'
 
@@ -284,7 +284,7 @@ function nhentaiOpenPost(id, makeNewTab, updateTabIndex) {
 							need_repair.push([src, i])
 							src = 'Image/no-img-300x300.png'
 						}
-						html += `<img data-src="${src}" loading="lazy">`
+						html += `<img data-src="${esc(src)}" loading="lazy">`
 					} else {
 						formatIndex++
 						try {
@@ -300,7 +300,7 @@ function nhentaiOpenPost(id, makeNewTab, updateTabIndex) {
 							need_repair.push([src, i])
 							src = 'Image/no-img-300x300.png'
 						}
-						html += `<img data-src="${src}" loading="lazy">`
+						html += `<img data-src="${esc(src)}" loading="lazy">`
 					}
 				}
 				html += '</div>'
@@ -309,8 +309,8 @@ function nhentaiOpenPost(id, makeNewTab, updateTabIndex) {
 				if (result.related != undefined && result.related.length != 0) {
 					html += '<div class="nhentai-postrow"><div>Related</div><div>'
 					for (let i = 0; i < result.related.length; i++) {
-						if (Downloader.IsDownloading(1, result.related[i].id)) html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.related[i].id)},this)" cid="${result.related[i].id}" h="0"><img src="${result.related[i].thumb}" loading="lazy"><div ${result.related[i].lang}>${result.related[i].title}</div><cid><img class="spin" src="Image/dual-ring-success-${wt_fps}.gif"></cid></div>`
-						else html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.related[i].id)},this)" cid="${result.related[i].id}" h="0"><img src="${result.related[i].thumb}" loading="lazy"><div ${result.related[i].lang}>${result.related[i].title}</div><button onclick="nhentaiDownloader(this.parentElement.getAttribute('cid'))">Download</button></div>`
+						if (Downloader.IsDownloading(1, result.related[i].id)) html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.related[i].id)},this)" cid="${result.related[i].id}" h="0"><img src="${esc(result.related[i].thumb)}" loading="lazy"><div ${result.related[i].lang}>${esc(result.related[i].title)}</div><cid><img class="spin" src="Image/dual-ring-success-${wt_fps}.gif"></cid></div>`
+						else html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.related[i].id)},this)" cid="${result.related[i].id}" h="0"><img src="${esc(result.related[i].thumb)}" loading="lazy"><div ${result.related[i].lang}>${esc(result.related[i].title)}</div><button onclick="nhentaiDownloader(this.parentElement.getAttribute('cid'))">Download</button></div>`
 					}
 					html += '</div></div>'
 				}
@@ -327,7 +327,7 @@ function nhentaiOpenPost(id, makeNewTab, updateTabIndex) {
 		} else {
 			// Images
 			html += '<div class="nhentai-images">'
-			for (let i = 0; i < result.images.length; i++) html += `<img data-src="${result.images[i].url}" loading="lazy">`
+			for (let i = 0; i < result.images.length; i++) html += `<img data-src="${esc(result.images[i].url)}" loading="lazy">`
 			html += '</div>'
 
 			console.log(result.thumb)
@@ -336,8 +336,8 @@ function nhentaiOpenPost(id, makeNewTab, updateTabIndex) {
 			if (result.related != undefined && result.related.length != 0) {
 				html += '<div class="nhentai-postrow"><div>Related</div><div>'
 				for (let i = 0; i < result.related.length; i++) {
-					if (Downloader.IsDownloading(1, result.related[i].id)) html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.related[i].id)},this)" cid="${result.related[i].id}" h="0"><img src="${result.related[i].thumb}" loading="lazy"><div ${result.related[i].lang}>${result.related[i].title}</div><cid><img class="spin" src="Image/dual-ring-success-${wt_fps}.gif"></cid></div>`
-					else html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.related[i].id)},this)" cid="${result.related[i].id}" h="0"><img src="${result.related[i].thumb}" loading="lazy"><div ${result.related[i].lang}>${result.related[i].title}</div><button onclick="nhentaiDownloader(this.parentElement.getAttribute('cid'))">Download</button></div>`
+					if (Downloader.IsDownloading(1, result.related[i].id)) html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.related[i].id)},this)" cid="${result.related[i].id}" h="0"><img src="${esc(result.related[i].thumb)}" loading="lazy"><div ${result.related[i].lang}>${esc(result.related[i].title)}</div><cid><img class="spin" src="Image/dual-ring-success-${wt_fps}.gif"></cid></div>`
+					else html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.related[i].id)},this)" cid="${result.related[i].id}" h="0"><img src="${esc(result.related[i].thumb)}" loading="lazy"><div ${result.related[i].lang}>${esc(result.related[i].title)}</div><button onclick="nhentaiDownloader(this.parentElement.getAttribute('cid'))">Download</button></div>`
 				}
 				html += '</div></div>'
 			}
@@ -360,7 +360,7 @@ function nhentaiOpenInfo(name = null, page = 1, whitch = null, makeNewTab = fals
 	const types = ['parody','character','tag','artist','group','language','category']
 	let pageId, thisTabIndex
 	if (makeNewTab) {
-		pageId = createNewTab(`nhentaiOpenInfo('${name}', ${page}, ${whitch}, false, false)`, true, 1)
+		pageId = createNewTab(`nhentaiOpenInfo(${jsText(name)}, ${page}, ${whitch}, false, false)`, true, 1)
 		if (pageId == null) { PopAlert(defaultSettingLang.tab_at_limit, 'danger'); return }
 		thisTabIndex = GetTabIndexById(pageId)
 	} else {
@@ -374,7 +374,7 @@ function nhentaiOpenInfo(name = null, page = 1, whitch = null, makeNewTab = fals
 				passImages[i].remove()
 			} catch(err) { console.error(err) }
 		}
-		if (updateTabIndex == true) tabs[thisTabIndex].addHistory(`nhentaiOpenInfo('${name}', ${page}, ${whitch}, false, false)`)
+		if (updateTabIndex == true) tabs[thisTabIndex].addHistory(`nhentaiOpenInfo(${jsText(name)}, ${page}, ${whitch}, false, false)`)
 	}
 
 	if (activeTabComicId == pageId) {
@@ -422,16 +422,16 @@ function nhentaiOpenInfo(name = null, page = 1, whitch = null, makeNewTab = fals
 		}
 
 		// Content
-		html += `<div class="nhentai-postrow"><div>${types[whitch]} > <span class="nhentai-glow">${result.name}</span> > Page ${page}</div><div>`
+		html += `<div class="nhentai-postrow"><div>${types[whitch]} > <span class="nhentai-glow">${esc(result.name)}</span> > Page ${page}</div><div>`
 		if (setting.lazy_loading) {
 			for (let i = 0; i < result.content.length; i++) {
-				if (Downloader.IsDownloading(1, result.content[i].id)) html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.content[i].id)},this)" cid="${result.content[i].id}" h="0"><img src="${result.content[i].thumb}" loading="lazy"><div ${result.content[i].lang}>${result.content[i].title}</div><cid><img class="spin" src="Image/dual-ring-success-${wt_fps}.gif"></cid></div>`
-				else html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.content[i].id)},this)" cid="${result.content[i].id}" h="0"><img src="${result.content[i].thumb}" loading="lazy"><div ${result.content[i].lang}>${result.content[i].title}</div><button onclick="nhentaiDownloader(this.parentElement.getAttribute('cid'))">Download</button></div>`
+				if (Downloader.IsDownloading(1, result.content[i].id)) html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.content[i].id)},this)" cid="${result.content[i].id}" h="0"><img src="${esc(result.content[i].thumb)}" loading="lazy"><div ${result.content[i].lang}>${esc(result.content[i].title)}</div><cid><img class="spin" src="Image/dual-ring-success-${wt_fps}.gif"></cid></div>`
+				else html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.content[i].id)},this)" cid="${result.content[i].id}" h="0"><img src="${esc(result.content[i].thumb)}" loading="lazy"><div ${result.content[i].lang}>${esc(result.content[i].title)}</div><button onclick="nhentaiDownloader(this.parentElement.getAttribute('cid'))">Download</button></div>`
 			}
 		} else {
 			for (let i = 0; i < result.content.length; i++) {
-				if (Downloader.IsDownloading(1, result.content[i].id)) html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.content[i].id)},this)" cid="${result.content[i].id}" h="0"><img src="${result.content[i].thumb}"><div ${result.content[i].lang}>${result.content[i].title}</div><cid><img class="spin" src="Image/dual-ring-success-${wt_fps}.gif"></cid></div>`
-				else html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.content[i].id)},this)" cid="${result.content[i].id}" h="0"><img src="${result.content[i].thumb}"><div ${result.content[i].lang}>${result.content[i].title}</div><button onclick="nhentaiDownloader(this.parentElement.getAttribute('cid'))">Download</button></div>`
+				if (Downloader.IsDownloading(1, result.content[i].id)) html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.content[i].id)},this)" cid="${result.content[i].id}" h="0"><img src="${esc(result.content[i].thumb)}"><div ${result.content[i].lang}>${esc(result.content[i].title)}</div><cid><img class="spin" src="Image/dual-ring-success-${wt_fps}.gif"></cid></div>`
+				else html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.content[i].id)},this)" cid="${result.content[i].id}" h="0"><img src="${esc(result.content[i].thumb)}"><div ${result.content[i].lang}>${esc(result.content[i].title)}</div><button onclick="nhentaiDownloader(this.parentElement.getAttribute('cid'))">Download</button></div>`
 			}
 		}
 		html += '</div></div>'
@@ -441,8 +441,8 @@ function nhentaiOpenInfo(name = null, page = 1, whitch = null, makeNewTab = fals
 		if (result.pagination != null && result.pagination.length != 0) {
 			html += '<div class="nhentai-pagination">'
 			for (let i = 0; i < result.pagination.length; i++) {
-				if (result.pagination[i][1] != null) html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(1,[name,result.pagination[i][1],whitch])})">${result.pagination[i][0]}</div>`
-				else html += `<div disabled>${result.pagination[i][0]}</div>`
+				if (result.pagination[i][1] != null) html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(1,[name,result.pagination[i][1],whitch])})">${esc(result.pagination[i][0])}</div>`
+				else html += `<div disabled>${esc(result.pagination[i][0])}</div>`
 			}
 			html += '</div>'
 		}
@@ -518,16 +518,16 @@ function nhentaiOpenPages(from = null, to = null, page = 1, makeNewTab = false, 
 		}
 
 		// Content
-		html += `<div class="nhentai-postrow"><div>${result.title} -> Page ${page} | Results: ${result.result}</div><div>`
+		html += `<div class="nhentai-postrow"><div>${esc(result.title)} -> Page ${page} | Results: ${esc(result.result)}</div><div>`
 		if (setting.lazy_loading) {
 			for (let i = 0; i < result.content.length; i++) {
-				if (Downloader.IsDownloading(1, result.content[i].id)) html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.content[i].id)},this)" cid="${result.content[i].id}" h="0"><img src="${result.content[i].thumb}" loading="lazy"><div ${result.content[i].lang}>${result.content[i].title}</div><cid><img class="spin" src="Image/dual-ring-success-${wt_fps}.gif"></cid></div>`
-				else html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.content[i].id)},this)" cid="${result.content[i].id}" h="0"><img src="${result.content[i].thumb}" loading="lazy"><div ${result.content[i].lang}>${result.content[i].title}</div><button onclick="nhentaiDownloader(this.parentElement.getAttribute('cid'))">Download</button></div>`
+				if (Downloader.IsDownloading(1, result.content[i].id)) html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.content[i].id)},this)" cid="${result.content[i].id}" h="0"><img src="${esc(result.content[i].thumb)}" loading="lazy"><div ${result.content[i].lang}>${esc(result.content[i].title)}</div><cid><img class="spin" src="Image/dual-ring-success-${wt_fps}.gif"></cid></div>`
+				else html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.content[i].id)},this)" cid="${result.content[i].id}" h="0"><img src="${esc(result.content[i].thumb)}" loading="lazy"><div ${result.content[i].lang}>${esc(result.content[i].title)}</div><button onclick="nhentaiDownloader(this.parentElement.getAttribute('cid'))">Download</button></div>`
 			}
 		} else {
 			for (let i = 0; i < result.content.length; i++) {
-				if (Downloader.IsDownloading(1, result.content[i].id)) html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.content[i].id)},this)" cid="${result.content[i].id}" h="0"><img src="${result.content[i].thumb}"><div ${result.content[i].lang}>${result.content[i].title}</div><cid><img class="spin" src="Image/dual-ring-success-${wt_fps}.gif"></cid></div>`
-				else html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.content[i].id)},this)" cid="${result.content[i].id}" h="0"><img src="${result.content[i].thumb}"><div ${result.content[i].lang}>${result.content[i].title}</div><button onclick="nhentaiDownloader(this.parentElement.getAttribute('cid'))">Download</button></div>`
+				if (Downloader.IsDownloading(1, result.content[i].id)) html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.content[i].id)},this)" cid="${result.content[i].id}" h="0"><img src="${esc(result.content[i].thumb)}"><div ${result.content[i].lang}>${esc(result.content[i].title)}</div><cid><img class="spin" src="Image/dual-ring-success-${wt_fps}.gif"></cid></div>`
+				else html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.content[i].id)},this)" cid="${result.content[i].id}" h="0"><img src="${esc(result.content[i].thumb)}"><div ${result.content[i].lang}>${esc(result.content[i].title)}</div><button onclick="nhentaiDownloader(this.parentElement.getAttribute('cid'))">Download</button></div>`
 			}
 		}
 		html += '</div></div>'
@@ -537,8 +537,8 @@ function nhentaiOpenPages(from = null, to = null, page = 1, makeNewTab = false, 
 		if (result.pagination != null && result.pagination.length != 0) {
 			html += '<div class="nhentai-pagination">'
 			for (let i = 0; i < result.pagination.length; i++) {
-				if (result.pagination[i][1] != null) html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(2,[from,to,result.pagination[i][1]])})">${result.pagination[i][0]}</div>`
-				else html += `<div disabled>${result.pagination[i][0]}</div>`
+				if (result.pagination[i][1] != null) html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(2,[from,to,result.pagination[i][1]])})">${esc(result.pagination[i][0])}</div>`
+				else html += `<div disabled>${esc(result.pagination[i][0])}</div>`
 			}
 			html += '</div>'
 		}
@@ -552,7 +552,7 @@ function nhentaiSearch(text = null, page = 1, makeNewTab = false, updateTabIndex
 	if (text == null) return
 	let pageId, thisTabIndex
 	if (makeNewTab) {
-		pageId = createNewTab(`nhentaiSearch('${text}', ${page}, false, false)`, true, 1)
+		pageId = createNewTab(`nhentaiSearch(${jsText(text)}, ${page}, false, false)`, true, 1)
 		if (pageId == null) { PopAlert(defaultSettingLang.tab_at_limit, 'danger'); return }
 		thisTabIndex = GetTabIndexById(pageId)
 	} else {
@@ -566,7 +566,7 @@ function nhentaiSearch(text = null, page = 1, makeNewTab = false, updateTabIndex
 				passImages[i].remove()
 			} catch(err) { console.error(err) }
 		}
-		if (updateTabIndex == true) tabs[thisTabIndex].addHistory(`nhentaiSearch('${text}', ${page}, false, false)`)
+		if (updateTabIndex == true) tabs[thisTabIndex].addHistory(`nhentaiSearch(${jsText(text)}, ${page}, false, false)`)
 	}
 
 	if (activeTabComicId == pageId) {
@@ -614,16 +614,16 @@ function nhentaiSearch(text = null, page = 1, makeNewTab = false, updateTabIndex
 		}
 
 		// Content
-		html += `<div class="nhentai-postrow"><div>Search -> Page ${page} | Results: ${result.result}</div><div>`
+		html += `<div class="nhentai-postrow"><div>Search -> Page ${page} | Results: ${esc(result.result)}</div><div>`
 		if (setting.lazy_loading) {
 			for (let i = 0; i < result.content.length; i++) {
-				if (Downloader.IsDownloading(1, result.content[i].id)) html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.content[i].id)},this)" cid="${result.content[i].id}" h="0"><img src="${result.content[i].thumb}" loading="lazy"><div ${result.content[i].lang}>${result.content[i].title}</div><cid><img class="spin" src="Image/dual-ring-success-${wt_fps}.gif"></cid></div>`
-				else html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.content[i].id)},this)" cid="${result.content[i].id}" h="0"><img src="${result.content[i].thumb}" loading="lazy"><div ${result.content[i].lang}>${result.content[i].title}</div><button onclick="nhentaiDownloader(this.parentElement.getAttribute('cid'))">Download</button></div>`
+				if (Downloader.IsDownloading(1, result.content[i].id)) html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.content[i].id)},this)" cid="${result.content[i].id}" h="0"><img src="${esc(result.content[i].thumb)}" loading="lazy"><div ${result.content[i].lang}>${esc(result.content[i].title)}</div><cid><img class="spin" src="Image/dual-ring-success-${wt_fps}.gif"></cid></div>`
+				else html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.content[i].id)},this)" cid="${result.content[i].id}" h="0"><img src="${esc(result.content[i].thumb)}" loading="lazy"><div ${result.content[i].lang}>${esc(result.content[i].title)}</div><button onclick="nhentaiDownloader(this.parentElement.getAttribute('cid'))">Download</button></div>`
 			}
 		} else {
 			for (let i = 0; i < result.content.length; i++) {
-				if (Downloader.IsDownloading(1, result.content[i].id)) html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.content[i].id)},this)" cid="${result.content[i].id}" h="0"><img src="${result.content[i].thumb}"><div ${result.content[i].lang}>${result.content[i].title}</div><cid><img class="spin" src="Image/dual-ring-success-${wt_fps}.gif"></cid></div>`
-				else html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.content[i].id)},this)" cid="${result.content[i].id}" h="0"><img src="${result.content[i].thumb}"><div ${result.content[i].lang}>${result.content[i].title}</div><button onclick="nhentaiDownloader(this.parentElement.getAttribute('cid'))">Download</button></div>`
+				if (Downloader.IsDownloading(1, result.content[i].id)) html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.content[i].id)},this)" cid="${result.content[i].id}" h="0"><img src="${esc(result.content[i].thumb)}"><div ${result.content[i].lang}>${esc(result.content[i].title)}</div><cid><img class="spin" src="Image/dual-ring-success-${wt_fps}.gif"></cid></div>`
+				else html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.content[i].id)},this)" cid="${result.content[i].id}" h="0"><img src="${esc(result.content[i].thumb)}"><div ${result.content[i].lang}>${esc(result.content[i].title)}</div><button onclick="nhentaiDownloader(this.parentElement.getAttribute('cid'))">Download</button></div>`
 			}
 		}
 		html += '</div></div>'
@@ -633,8 +633,8 @@ function nhentaiSearch(text = null, page = 1, makeNewTab = false, updateTabIndex
 		if (result.pagination != null && result.pagination.length != 0) {
 			html += '<div class="nhentai-pagination">'
 			for (let i = 0; i < result.pagination.length; i++) {
-				if (result.pagination[i][1] != null) html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(3,[text,result.pagination[i][1]])})">${result.pagination[i][0]}</div>`
-				else html += `<div disabled>${result.pagination[i][0]}</div>`
+				if (result.pagination[i][1] != null) html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(3,[text,result.pagination[i][1]])})">${esc(result.pagination[i][0])}</div>`
+				else html += `<div disabled>${esc(result.pagination[i][0])}</div>`
 			}
 			html += '</div>'
 		}
@@ -715,9 +715,9 @@ function nhentaiInfoType(page = 1, whitch = null, makeNewTab = false, updateTabI
 		html += '<div class="nhentai-info-type">'
 		const whitchInfo = typesIndex[whitch]
 		for (let i = 0; i < result.content.length; i++) {
-			html += `<section><h2>${result.content[i].name}</h2>`
+			html += `<section><h2>${esc(result.content[i].name)}</h2>`
 			for (let j = 0; j < result.content[i].info.length; j++) {
-				html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(1,[result.content[i].info[j].url,1,whitchInfo])})"><span>${result.content[i].info[j].name}</span><span>${result.content[i].info[j].count}</span></div>`
+				html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(1,[result.content[i].info[j].url,1,whitchInfo])})"><span>${esc(result.content[i].info[j].name)}</span><span>${esc(result.content[i].info[j].count)}</span></div>`
 			}
 			html += '</section>'
 		}
@@ -728,8 +728,8 @@ function nhentaiInfoType(page = 1, whitch = null, makeNewTab = false, updateTabI
 		if (result.pagination != null && result.pagination.length != 0) {
 			html += '<div class="nhentai-pagination">'
 			for (let i = 0; i < result.pagination.length; i++) {
-				if (result.pagination[i][1] != null) html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(4,[result.pagination[i][1],whitch])})">${result.pagination[i][0]}</div>`
-				else html += `<div disabled>${result.pagination[i][0]}</div>`
+				if (result.pagination[i][1] != null) html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(4,[result.pagination[i][1],whitch])})">${esc(result.pagination[i][0])}</div>`
+				else html += `<div disabled>${esc(result.pagination[i][0])}</div>`
 			}
 			html += '</div>'
 		}
@@ -798,13 +798,13 @@ function nhentaiRandom(makeNewTab = false, updateTabIndex = true) {
 		else html += `<div class="browser-comic-have" sssite="1" ccid="${id}"><button onclick="nhentaiDownloader(${id})">Download</button><button class="add-to-have" onclick="AddToHave(1, ${id})">Add To Have</button></div>`
 
 		// Info
-		html += `<div class="nhentai-comic-info"><div><img src="${result.cover}" loading="lazy"></div><div><div class="nhentai-comic-title">${result.name}</div><div class="nhentai-comic-subtitle">${result.title}</div>`
+		html += `<div class="nhentai-comic-info"><div><img src="${esc(result.cover)}" loading="lazy"></div><div><div class="nhentai-comic-title">${esc(result.name)}</div><div class="nhentai-comic-subtitle">${esc(result.title)}</div>`
 	
 		// Parodies 0
 		if (result.parodies != undefined && result.parodies.length != 0) {
 			html += '<div class="nhentai-info-row">Parodies: '
 			for (let i = 0; i < result.parodies.length; i++) {
-				html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(1,[result.parodies[i].url,1,0])})"><span>${result.parodies[i].name}</span><span>${result.parodies[i].count}</span></div>`
+				html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(1,[result.parodies[i].url,1,0])})"><span>${esc(result.parodies[i].name)}</span><span>${esc(result.parodies[i].count)}</span></div>`
 			}
 			html += '</div>'
 		}
@@ -813,7 +813,7 @@ function nhentaiRandom(makeNewTab = false, updateTabIndex = true) {
 		if (result.characters != undefined && result.characters.length != 0) {
 			html += '<div class="nhentai-info-row">Characters: '
 			for (let i = 0; i < result.characters.length; i++) {
-				html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(1,[result.characters[i].url,1,1])})"><span>${result.characters[i].name}</span><span>${result.characters[i].count}</span></div>`
+				html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(1,[result.characters[i].url,1,1])})"><span>${esc(result.characters[i].name)}</span><span>${esc(result.characters[i].count)}</span></div>`
 			}
 			html += '</div>'
 		}
@@ -822,7 +822,7 @@ function nhentaiRandom(makeNewTab = false, updateTabIndex = true) {
 		if (result.tags != undefined && result.tags.length != 0) {
 			html += '<div class="nhentai-info-row">Tags: '
 			for (let i = 0; i < result.tags.length; i++) {
-				html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(1,[result.tags[i].url,1,2])})"><span>${result.tags[i].name}</span><span>${result.tags[i].count}</span></div>`
+				html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(1,[result.tags[i].url,1,2])})"><span>${esc(result.tags[i].name)}</span><span>${esc(result.tags[i].count)}</span></div>`
 			}
 			html += '</div>'
 		}
@@ -831,7 +831,7 @@ function nhentaiRandom(makeNewTab = false, updateTabIndex = true) {
 		if (result.artists != undefined && result.artists.length != 0) {
 			html += '<div class="nhentai-info-row">Artists: '
 			for (let i = 0; i < result.artists.length; i++) {
-				html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(1,[result.artists[i].url,1,3])})"><span>${result.artists[i].name}</span><span>${result.artists[i].count}</span></div>`
+				html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(1,[result.artists[i].url,1,3])})"><span>${esc(result.artists[i].name)}</span><span>${esc(result.artists[i].count)}</span></div>`
 			}
 			html += '</div>'
 		}
@@ -840,7 +840,7 @@ function nhentaiRandom(makeNewTab = false, updateTabIndex = true) {
 		if (result.groups != undefined && result.groups.length != 0) {
 			html += '<div class="nhentai-info-row">Groups: '
 			for (let i = 0; i < result.groups.length; i++) {
-				html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(1,[result.groups[i].url,1,4])})"><span>${result.groups[i].name}</span><span>${result.groups[i].count}</span></div>`
+				html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(1,[result.groups[i].url,1,4])})"><span>${esc(result.groups[i].name)}</span><span>${esc(result.groups[i].count)}</span></div>`
 			}
 			html += '</div>'
 		}
@@ -849,7 +849,7 @@ function nhentaiRandom(makeNewTab = false, updateTabIndex = true) {
 		if (result.languages != undefined && result.languages.length != 0) {
 			html += '<div class="nhentai-info-row">Languages: '
 			for (let i = 0; i < result.languages.length; i++) {
-				html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(1,[result.languages[i].url,1,5])})"><span>${result.languages[i].name}</span><span>${result.languages[i].count}</span></div>`
+				html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(1,[result.languages[i].url,1,5])})"><span>${esc(result.languages[i].name)}</span><span>${esc(result.languages[i].count)}</span></div>`
 			}
 			html += '</div>'
 		}
@@ -858,7 +858,7 @@ function nhentaiRandom(makeNewTab = false, updateTabIndex = true) {
 		if (result.categories != undefined && result.categories.length != 0) {
 			html += '<div class="nhentai-info-row">Categories: '
 			for (let i = 0; i < result.categories.length; i++) {
-				html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(1,[result.categories[i].url,1,6])})"><span>${result.categories[i].name}</span><span>${result.categories[i].count}</span></div>`
+				html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(1,[result.categories[i].url,1,6])})"><span>${esc(result.categories[i].name)}</span><span>${esc(result.categories[i].count)}</span></div>`
 			}
 			html += '</div>'
 		}
@@ -868,7 +868,7 @@ function nhentaiRandom(makeNewTab = false, updateTabIndex = true) {
 
 		// Upload Date
 		if (result.date != undefined) {
-			html += `<div class="nhentai-info-row">Uploaded: <time class="nobold" datetime="${result.date.dataTime}">${result.date.year}-${result.date.month}-${result.date.day} ${result.date.hours}:${result.date.minutes}:${result.date.secends}</time></div>`
+			html += `<div class="nhentai-info-row">Uploaded: <time class="nobold" datetime="${esc(result.date.dataTime)}">${result.date.year}-${result.date.month}-${result.date.day} ${result.date.hours}:${result.date.minutes}:${result.date.secends}</time></div>`
 		}
 		html += '</div></div>'
 
@@ -897,7 +897,7 @@ function nhentaiRandom(makeNewTab = false, updateTabIndex = true) {
 							need_repair.push([src, i])
 							src = 'Image/no-img-300x300.png'
 						}
-						html += `<img data-src="${src}" loading="lazy">`
+						html += `<img data-src="${esc(src)}" loading="lazy">`
 					} else {
 						formatIndex++
 						try {
@@ -912,7 +912,7 @@ function nhentaiRandom(makeNewTab = false, updateTabIndex = true) {
 							need_repair.push([src, i])
 							src = 'Image/no-img-300x300.png'
 						}
-						html += `<img data-src="${src}" loading="lazy">`
+						html += `<img data-src="${esc(src)}" loading="lazy">`
 					}
 				}
 				html += '</div>'
@@ -921,8 +921,8 @@ function nhentaiRandom(makeNewTab = false, updateTabIndex = true) {
 			if (result.related != undefined && result.related.length != 0) {
 				html += '<div class="nhentai-postrow"><div>Related</div><div>'
 				for (let i = 0; i < result.related.length; i++) {
-					if (Downloader.IsDownloading(1, result.related[i].id)) html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.related[i].id)},this)" cid="${result.related[i].id}" h="0"><img src="${result.related[i].thumb}" loading="lazy"><div ${result.related[i].lang}>${result.related[i].title}</div><cid><img class="spin" src="Image/dual-ring-success-${wt_fps}.gif"></cid></div>`
-					else html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.related[i].id)},this)" cid="${result.related[i].id}" h="0"><img src="${result.related[i].thumb}" loading="lazy"><div ${result.related[i].lang}>${result.related[i].title}</div><button onclick="nhentaiDownloader(this.parentElement.getAttribute('cid'))">Download</button></div>`
+					if (Downloader.IsDownloading(1, result.related[i].id)) html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.related[i].id)},this)" cid="${result.related[i].id}" h="0"><img src="${esc(result.related[i].thumb)}" loading="lazy"><div ${result.related[i].lang}>${esc(result.related[i].title)}</div><cid><img class="spin" src="Image/dual-ring-success-${wt_fps}.gif"></cid></div>`
+					else html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.related[i].id)},this)" cid="${result.related[i].id}" h="0"><img src="${esc(result.related[i].thumb)}" loading="lazy"><div ${result.related[i].lang}>${esc(result.related[i].title)}</div><button onclick="nhentaiDownloader(this.parentElement.getAttribute('cid'))">Download</button></div>`
 				}
 				html += '</div></div>'
 			}
@@ -937,15 +937,15 @@ function nhentaiRandom(makeNewTab = false, updateTabIndex = true) {
 		} else {
 			// Images
 			html += '<div class="nhentai-images">'
-			for (let i = 0; i < result.images.length; i++) html += `<img data-src="${result.images[i].url}">`
+			for (let i = 0; i < result.images.length; i++) html += `<img data-src="${esc(result.images[i].url)}">`
 			html += '</div>'
 
 			// Related
 			if (result.related != undefined && result.related.length != 0) {
 				html += '<div class="nhentai-postrow"><div>Related</div><div>'
 				for (let i = 0; i < result.related.length; i++) {
-					if (Downloader.IsDownloading(1, result.related[i].id)) html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.related[i].id)},this)" cid="${result.related[i].id}" h="0"><img src="${result.related[i].thumb}" loading="lazy"><div ${result.related[i].lang}>${result.related[i].title}</div><cid><img class="spin" src="Image/dual-ring-success-${wt_fps}.gif"></cid></div>`
-					else html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.related[i].id)},this)" cid="${result.related[i].id}" h="0"><img src="${result.related[i].thumb}" loading="lazy"><div ${result.related[i].lang}>${result.related[i].title}</div><button onclick="nhentaiDownloader(this.parentElement.getAttribute('cid'))">Download</button></div>`
+					if (Downloader.IsDownloading(1, result.related[i].id)) html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.related[i].id)},this)" cid="${result.related[i].id}" h="0"><img src="${esc(result.related[i].thumb)}" loading="lazy"><div ${result.related[i].lang}>${esc(result.related[i].title)}</div><cid><img class="spin" src="Image/dual-ring-success-${wt_fps}.gif"></cid></div>`
+					else html += `<div onmousedown="LinkClick(${thisTabIndex},${tabs[thisTabIndex].AddLink(0,result.related[i].id)},this)" cid="${result.related[i].id}" h="0"><img src="${esc(result.related[i].thumb)}" loading="lazy"><div ${result.related[i].lang}>${esc(result.related[i].title)}</div><button onclick="nhentaiDownloader(this.parentElement.getAttribute('cid'))">Download</button></div>`
 				}
 				html += '</div></div>'
 			}
@@ -1117,7 +1117,7 @@ function nhentaiRepairComicInfoGetInfo(id, whitch) {
 function nhentaiRepairAllComicInfo(id, comic_id) {
 	nhentai.getComic(id, false, (err, result) => {
 		if (err) {
-			procressPanel.add(`"${repair_all_list[0][0]}" -> ${err}`, 'danger')
+			procressPanel.add(`"${esc(repair_all_list[0][0])}" -> ${esc(err)}`, 'danger')
 			if (err != "You don't have the permission to View this Page.") repair_all_error_list.push(repair_all_list[0])
 			repair_all_list.shift()
 			RepairAllComicLoop()
@@ -1177,7 +1177,7 @@ function nhentaiRepairAllComicInfo(id, comic_id) {
 		}
 
 		db.comics.update({_id:comic_id}, { $set: {n:title,g:groups,a:artists,d:parodies,t:tags,h:characters,l:languages,e:categories} }, {}, (err) => {
-			if (err) procressPanel.add(`UpdateComicName -> "${repair_all_list[0][0]}" -> ${err}`, 'danger')
+			if (err) procressPanel.add(`UpdateComicName -> "${esc(repair_all_list[0][0])}" -> ${esc(err)}`, 'danger')
 			repair_all_list.shift()
 			RepairAllComicLoop()
 		})

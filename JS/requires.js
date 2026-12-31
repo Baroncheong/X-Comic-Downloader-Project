@@ -65,7 +65,8 @@ const keydownEvents = [
 	'SliderManager.SliderKeyEvents({ctrl},{shift},{key})', // 2
 	'BrowserKeyEvents({ctrl},{shift},{key})', // 3
 	'SettingKeyEvents({ctrl},{shift},{key})', // 4
-	'InfoKeyEvents({ctrl},{shift},{key})' // 5
+	'InfoKeyEvents({ctrl},{shift},{key})', // 5
+	'BookshelfKeyEvents({ctrl},{shift},{key})' // 6
 ]
 const ThisWindow = remote.getCurrentWindow(), loading = new Loading(9), Downloader = new DownloadManager(), PageManager = new OfflinePageManager(), db = {}, procressPanel = new ProcressPanel(0), SliderManager = new Slider(), update_number = 15
 let comicDeleting = false, wt_fps = 20, dirDB, dirUL, dirBU, dirTmp, isOptimizing = false, browserLastTabs = [], tabsHistory = [], dirHistory = '', keydownEventIndex = 0, new_update, save_value = null, save_value2 = null, afterDLReload = true, setting, openedMenuTabIndex, copiedTab = null, tabs = [], lastComicId, searchTimer, activeTabComicId = null, activeTabIndex = null, tabsPos = [], tabsPosParent = [], isUpdating = false, collectionsDB = [], groupsDB = [], artistsDB = [], parodiesDB = [], tagsDB = [], charactersDB = [], languagesDB = [], categoriesDB = [], comicGroupsDB = [], comicArtistsDB = [], comicParodiesDB = [], comicTagsDB = [], comicCharactersDB = [], comicLanguagesDB = [], comicCategoriesDB = [], indexDB = [], haveDBSite = [], haveDBId = [], haveDBComic = []
@@ -352,12 +353,12 @@ function UpdateApp() {
 							)
 							await zip.extract(entry.name, pathname)
 						} catch(err) {
-							procressPanel.add('UnZipFirstPart->:: '+err, 'danger')
+							procressPanel.add('UnZipFirstPart->:: '+esc(err), 'danger')
 						}
 					}
 
 					zip.close()
-					try { fs.unlinkSync(filename) } catch(err) { procressPanel.add('DeletingUpdateFile->'+err, 'danger') }
+					try { fs.unlinkSync(filename) } catch(err) { procressPanel.add('DeletingUpdateFile->'+esc(err), 'danger') }
 
 					procressPanel.add('Extracte First Part Complete.')
 					procressPanel.forward('Extracting NodeUpdate...')
@@ -381,12 +382,12 @@ function UpdateApp() {
 								)
 								await secendZip.extract(entry.name, pathname)
 							} catch(err) {
-								procressPanel.add('UnZipNode->'+err, 'danger')
+								procressPanel.add('UnZipNode->'+esc(err), 'danger')
 							}
 						}
 
 						secendZip.close()
-						try { fs.unlinkSync(filename2) } catch(err) { procressPanel.add('DeletingNodeUpdateFile->'+err, 'danger') }
+						try { fs.unlinkSync(filename2) } catch(err) { procressPanel.add('DeletingNodeUpdateFile->'+esc(err), 'danger') }
 
 						procressPanel.add('Update Complete.')
 						procressPanel.forward('Closing App...')
@@ -439,12 +440,12 @@ function UpdateApp() {
 						)
 						await zip.extract(entry.name, pathname)
 					} catch(err) {
-						procressPanel.add('UnZip-ExtractFile-ERR:: '+err, 'danger')
+						procressPanel.add('UnZip-ExtractFile-ERR:: '+esc(err), 'danger')
 					}
 				}
 
 				zip.close()
-				try { fs.unlinkSync(filename) } catch(err) { procressPanel.add('DeletingUpdateFile->'+err, 'danger') }
+				try { fs.unlinkSync(filename) } catch(err) { procressPanel.add('DeletingUpdateFile->'+esc(err), 'danger') }
 
 				procressPanel.add('Update Complete.')
 				procressPanel.forward('Closing App...')
@@ -623,6 +624,7 @@ function GetDirection() {
 
 function CreateDatabase() {
 	db.comics = new nedb({ filename: dirDB+'/comics', autoload: true })
+	db.bookshelf = new nedb({ filename: dirDB+'/bookshelf', autoload: true })
 
 	// Index
 	if (fs.existsSync(dirDB+'/index')) {

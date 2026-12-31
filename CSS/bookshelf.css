@@ -1,0 +1,72 @@
+#bookshelf-panel {
+	display: none;
+	width: 100%;
+	height: calc(100% - var(--topMenuSize));
+	background-color: var(--obr-con-bgc);
+	overflow-y: auto;
+	position: fixed;
+	top: var(--topMenuSize);
+	left: 0;
+}
+
+#shelf-menu { display: flex; gap: 10px; padding: 10px }
+#shelf-search { flex: 1; padding: 7px 10px; border: 1px solid #aaa; border-radius: 4px }
+#shelf-empty { padding: 60px 10px; color: #888; text-align: center }
+
+#shelf-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+	gap: 15px;
+	padding: 10px;
+}
+
+#shelf-list > button {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 8px;
+	background-color: #fff;
+	color: #222;
+	border: 1px solid #ccc;
+	border-radius: 5px;
+	font-family: inherit;
+	font-size: 14px;
+	text-align: left;
+	overflow-wrap: anywhere;
+	cursor: pointer;
+}
+
+#shelf-list > button:hover, #shelf-list > button:focus-visible { border-color: #3498DB; box-shadow: 0 0 6px #3498DB }
+#shelf-list img { width: 100%; aspect-ratio: 5 / 7; object-fit: cover }
+#shelf-list small { color: #555 }
+
+#shelf-form {
+	display: none;
+	justify-content: center;
+	align-items: center;
+	width: 100%;
+	height: 100%;
+	background-color: #000c;
+	position: fixed;
+	top: 0;
+	left: 0;
+}
+
+#shelf-form > div {
+	display: grid;
+	grid-template-columns: 240px 360px;
+	gap: 20px;
+	max-height: 90%;
+	padding: 20px;
+	background-color: #fff;
+	color: #222;
+	border-radius: 5px;
+	overflow-y: auto;
+}
+
+#shelf-form-cover { width: 100%; max-height: 400px; object-fit: contain }
+#shelf-form-title { font-size: 20px; font-weight: 600 }
+#shelf-form-file { margin: 5px 0 10px 0; font-size: 13px; overflow-wrap: anywhere }
+#shelf-form label { display: block; margin-bottom: 10px; font-size: 14px }
+#shelf-form input { display: block; width: 100%; padding: 7px; border: 1px solid #aaa; border-radius: 4px }
+#shelf-form input:placeholder-shown { border-color: #E67E22; background-color: #FBEEE6 }

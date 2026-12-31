@@ -44,7 +44,7 @@ function MakeInfoContent(list) {
 	for (let i = 0; i < list.length; i++) {
 		if (list[i] == null) continue
 		have = true
-		html += `<div onclick="OpenInfo('${list[i].replace(/'/g,"\\'").replace(/"/g, '\\"')}')">${list[i]}</div>`
+		html += `<div onclick="OpenInfo(${esc(jsText(list[i]))})">${esc(list[i])}</div>`
 	}
 
 	if (have) infoContainer.innerHTML = html
@@ -64,7 +64,6 @@ function closeInfoPanel() {
 
 function OpenInfo(name, index = null) {
 	if (index == null) index = info_panel_index
-	name = name.replace(/\\"/g, '"')
 	PageManager.SetInfo(name, index)
 }
 

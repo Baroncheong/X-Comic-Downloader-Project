@@ -158,7 +158,8 @@ function BackUp(filename = null, callback = null) {
 		'languages.lowdb',
 		'parodies.lowdb',
 		'tags.lowdb',
-		'have.lowdb'
+		'have.lowdb',
+		'bookshelf'
 	]
 
 	const zip = new require('jszip')()
