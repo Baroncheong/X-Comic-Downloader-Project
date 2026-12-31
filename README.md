@@ -1,3 +1,8 @@
+> **This is an unofficial, fixed version of X Comic Downloader.**\
+> The original app was created by **LowMaster (Mehdi Enayatzadeh)**: [original project](https://github.com/RealLowMaster/X-Comic-Downloader-Project) | [original site](https://lowmaster.itch.io/x-comic-downloader).\
+> This version fixes xlecx.one, unsafe comic titles and failed images, and adds a zip/cbz bookshelf.\
+> Please report problems with this version [here](https://github.com/Baroncheong/X-Comic-Downloader-Project), not to the original author.
+
 ![npm](https://img.shields.io/badge/npm-v6.14.4-blue?logo=npm)
 ![node.js](https://img.shields.io/badge/node.js-v13.14.0-red?logo=node.js)
 ![electron](https://img.shields.io/badge/electron-v13.1.4-blue?logo=electron&logoColor=green)
