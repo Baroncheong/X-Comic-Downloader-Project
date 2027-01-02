@@ -199,6 +199,7 @@ function xlecxOpenPost(makeNewPage, id, updateTabIndex) {
 
 		// Images
 		html += '<div class="xlecx-image-container-1x1" img-con>'
+		for (let i = 0; i < result.videos.length; i++) html += `<video src="${esc(result.videos[i])}" preload="metadata" controls></video>`
 		if (have_comic == true) {
 			db.comics.findOne({s:0, p:id}, (err, doc) => {
 				if (err) { error(err); console.error(err); return }
@@ -717,7 +718,7 @@ function xlecxDownloader(id) {
 	xlecx.getComic(id, {related:false}, (err, result) => {
 		if (err) { Downloader.StopFromStarting(index); PopAlert(err, 'danger'); return }
 		
-		if (result.images.length == 0) { Downloader.StopFromStarting(index); PopAlert('This Comic has no Image.', 'danger'); return }
+		if (result.images.length == 0) { Downloader.StopFromStarting(index); PopAlert(result.videos.length > 0 ? 'This is a Video, Only Comics can be Downloaded.' : 'This Comic has no Image.', 'danger'); return }
 		let quality = 0, downloadImageList = []
 		if (result.images[0].src == result.images[0].thumb) quality = 1
 		else quality = setting.img_graphic

@@ -31,14 +31,26 @@ class XlecxAPI {
 		return text.replace(/^(https?:)?\/\/(www\.)?xlecx\.(one|org|com)/, '')
 	}
 
+	// Older posts have their cover only inside an HTML comment
+	#getCover(card) {
+		const cover = card.innerHTML.match(/\/uploads\/[^"'|<>]+/)
+		return cover == null ? '' : cover[0]
+	}
+
 	#parseCards(htmlDoc) {
 		const arr = [], cards = htmlDoc.querySelectorAll('a.thumb--model')
 		for (let i = 0; i < cards.length; i++) {
+			const title = cards[i].querySelector('.thumb__title')
+			// A link inside a card's text splits it in two, the second half only repeats the cover
+			if (title == null) {
+				if (arr.length > 0 && arr[arr.length - 1].thumb == '') arr[arr.length - 1].thumb = this.#getCover(cards[i])
+				continue
+			}
 			const url = cards[i].getAttribute('href'), label = cards[i].querySelector('.thumb__label--time'), img = cards[i].querySelector('.thumb__img img')
 			arr.push({
 				"id": this.#lastSlash(url),
-				"title": cards[i].querySelector('.thumb__title').textContent,
-				"thumb": img == null ? '' : this.#getThumb(img.getAttribute('data-src') || img.getAttribute('src') || ''),
+				"title": title.textContent,
+				"thumb": img == null ? this.#getCover(cards[i]) : this.#getThumb(img.getAttribute('data-src') || img.getAttribute('src') || ''),
 				"pages": label == null ? null : this.#getOverviewPages(label.textContent),
 				"url": url
 			})
@@ -201,6 +213,16 @@ class XlecxAPI {
 				if (!thumb.startsWith('/uploads/') || passed.has(thumb)) continue
 				passed.add(thumb)
 				arr.images.push({ "src": thumb.replace('/thumbs/', '/'), "thumb": thumb })
+			}
+
+			// Videos, Some posts have a video instead of images
+			arr.videos = []
+			for (const video of post.querySelectorAll('video')) {
+				const source = video.hasAttribute('src') ? video : video.querySelector('source[src]')
+				if (source == null) continue
+				const src = source.getAttribute('src')
+				if (/^https?:\/\//.test(src)) arr.videos.push(src)
+				else if (/^\/[^/]/.test(src)) arr.videos.push(this.baseURL+src)
 			}
 
 			// Related

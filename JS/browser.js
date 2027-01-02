@@ -112,7 +112,9 @@ function activateTab(who) {
 		if (passTab != null) {
 			passTab.removeAttribute('active')
 			tabs[activeTabIndex].sc = pageContainer.scrollTop
-			document.getElementById(activeTabComicId).style.display = 'none'
+			const passPage = document.getElementById(activeTabComicId)
+			passPage.style.display = 'none'
+			for (const video of passPage.querySelectorAll('video')) video.pause()
 		}
 	}
 	activeTabIndex = Number(who.getAttribute('ti'))
@@ -1093,7 +1095,8 @@ function BrowserKeyEvents(ctrl, shift, key) {
 		if (!shift) {
 			switch (key) {
 				case 27:
-					closeBrowser()
+					// Escape also leaves a full screen video
+					if (document.fullscreenElement == null) closeBrowser()
 					break
 			}
 		}
